@@ -1,0 +1,856 @@
+---
+title: "Untitled"
+output: html_document
+date: "2025-11-20"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+
+
+
+```{r}
+###############################################################
+## Step 1: 确保 simulate_model4_bin 是全局定义的
+###############################################################
+
+simulate_model4_bin <- function(
+  N,
+  T        = 3,
+  beta0    = 0.25,
+  beta1    = -0.25,
+  beta2    = -0.25,
+  rho      = 0.5,
+  truth    = c("cs", "ind", "ar1")
+) {
+  truth <- match.arg(truth)
+  dat <- data.frame()
+  
+  for (i in 1:N) {
+    if (truth == "ind") {
+      u_vec <- rep(0, T)
+    } else if (truth == "cs") {
+      b_i  <- rnorm(1, 0, 1)
+      u_vec <- rep(b_i, T)
+    } else if (truth == "ar1") {
+      u_vec <- numeric(T)
+      u_vec[1] <- rnorm(1, 0, 1)
+      if (T > 1) {
+        for (t in 2:T) {
+          e_t <- rnorm(1, 0, 1)
+          u_vec[t] <- rho * u_vec[t-1] + sqrt(1 - rho^2) * e_t
+        }
+      }
+    }
+    
+    for (t in 1:T) {
+      x_it <- rbinom(1, size = 1, prob = 0.5)
+      eta  <- beta0 + beta1 * x_it + beta2 * (t - 1) + u_vec[t]
+      p_it <- plogis(eta)
+      Y_it <- rbinom(1, size = 1, prob = p_it)
+      dat <- rbind(dat, data.frame(id = i, time = t, x = x_it, Y = Y_it))
+    }
+  }
+  dat
+}
+```
+
+```{r}
+###############################################################
+## Step 2: 将 simulate_once_bin 定义为全局函数
+###############################################################
+
+simulate_once_bin <- function(model_type, N, T, alpha, beta, B = 50, K_bcv = 5) {
+  dat <- switch(model_type,
+                "Model1" = simulate_model1_bin(N, T, alpha, beta),
+                "Model2" = simulate_model2_bin(N, T, beta),
+                "Model3" = simulate_model3_bin(N, T, beta),
+                "Model4" = simulate_model4_bin(N, T, truth = "ar1")) # 这里调用全局的 Model 4
+  
+  qic_vec  <- fit_and_QIC_bin(dat); cic_vec  <- fit_and_CIC_bin(dat)
+  qic_best <- get_best_name(qic_vec); cic_best <- get_best_name(cic_vec)
+  
+  boot_vec <- c(Ind = get_pmse_boot_bin(dat, "independence", B), Ex  = get_pmse_boot_bin(dat, "exchangeable", B), AR1 = get_pmse_boot_bin(dat, "ar1", B))
+  boot2_vec <- c(Ind = get_pmse_boot2_bin(dat, "independence", B), Ex  = get_pmse_boot2_bin(dat, "exchangeable", B), AR1 = get_pmse_boot2_bin(dat, "ar1", B))
+  bcv_vec <- c(Ind = get_pmse_bcv_bin(dat, "independence", K_bcv), Ex  = get_pmse_bcv_bin(dat, "exchangeable", K_bcv), AR1 = get_pmse_bcv_bin(dat, "ar1", K_bcv))
+  mse_vec <- c(Ind = compute_full_MSE_bin(dat, "independence"), Ex  = compute_full_MSE_bin(dat, "exchangeable"), AR1 = compute_full_MSE_bin(dat, "ar1"))
+  
+  boot_best <- get_best_name(boot_vec); boot2_best <- get_best_name(boot2_vec); bcv_best <- get_best_name(bcv_vec)
+  
+  delta_ic_boot_vs_qic <- if(is.na(qic_best) || is.na(boot_best)) NA_real_ else qic_vec[boot_best] - qic_vec[qic_best]
+  
+  list(qic_vec=qic_vec, cic_vec=cic_vec, boot_vec=boot_vec, boot2_vec=boot2_vec, bcv_vec=bcv_vec, mse_vec=mse_vec,
+       qic_best=qic_best, cic_best=cic_best, boot_best=boot_best, boot2_best=boot2_best, bcv_best=bcv_best, delta_ic_boot_vs_qic=delta_ic_boot_vs_qic)
+}
+```
+
+
+
+
+
+```{r}
+###############################################################
+## Complete Parallel Simulation Script (R=30 & R=100)
+## Added: Binary Model 4 (Pan & Connett approx)
+###############################################################
+
+library(geepack)
+library(MuMIn)
+library(boot)
+library(ggplot2)
+library(foreach)
+library(doParallel)
+
+# ==============================================================================
+# PART 0: Setup Parallel Backend (设置多线程)
+# ==============================================================================
+
+num_cores <- parallel::detectCores() - 1
+cat(">>> Detected", parallel::detectCores(), "cores. Registering", num_cores, "workers for parallel processing.\n")
+
+cl <- makeCluster(num_cores)
+registerDoParallel(cl)
+
+# ==============================================================================
+# PART 1: Helper Functions
+# ==============================================================================
+
+get_best_name <- function(vec) {
+  if (all(is.na(vec))) return(NA_character_)
+  vec2 <- ifelse(is.na(vec), Inf, vec)
+  names(vec)[which.min(vec2)]
+}
+
+# ==============================================================================
+# PART 2: Gaussian Models Components
+# ==============================================================================
+
+simulate_model1 <- function(N, T, alpha = 0.5, beta = 1) {
+  dat <- data.frame()
+  for (i in 1:N) {
+    Y_prev <- 0
+    for (t in 1:T) {
+      x_it <- rnorm(1); err  <- rnorm(1)
+      Y_it <- alpha * Y_prev + beta * x_it + err
+      dat <- rbind(dat, data.frame(id=i, time=t, x=x_it, Y=Y_it))
+      Y_prev <- Y_it
+    }
+  }
+  dat
+}
+simulate_model2 <- function(N, T, beta = 1) {
+  dat <- data.frame()
+  for (i in 1:N) {
+    Y_prev <- 1
+    for (t in 1:T) {
+      x_it <- rnorm(1, mean=1, sd=1); err  <- rnorm(1)
+      Y_it <- Y_prev * (beta * x_it) + err
+      dat <- rbind(dat, data.frame(id=i, time=t, x=x_it, Y=Y_it))
+      Y_prev <- Y_it
+    }
+  }
+  dat
+}
+simulate_model3 <- function(N, T, beta = 1) {
+  dat <- data.frame()
+  b <- rnorm(N, 0, 1)
+  for (i in 1:N) {
+    for (t in 1:T) {
+      x_it <- rnorm(1); err  <- rnorm(1)
+      Y_it <- b[i] + beta * x_it + err
+      dat <- rbind(dat, data.frame(id=i, time=t, x=x_it, Y=Y_it))
+    }
+  }
+  dat
+}
+
+fit_and_QIC <- function(dat) {
+  safe_QIC <- function(model) {
+    if (!inherits(model, "geeglm")) return(NA_real_)
+    res <- try(geepack::QIC(model), silent = TRUE)
+    if (inherits(res, "try-error")) return(NA_real_)
+    return(unname(res[1]))
+  }
+  fm_ind <- try(geeglm(Y ~ x, id = id, data = dat, family = gaussian, corstr = "independence"), silent = TRUE)
+  if (inherits(fm_ind, "geeglm")) {
+    fm_ex  <- try(update(fm_ind, corstr = "exchangeable"), silent = TRUE)
+    fm_ar1 <- try(update(fm_ind, corstr = "ar1"), silent = TRUE)
+  } else { fm_ex <- fm_ind; fm_ar1 <- fm_ind }
+  c(Ind = safe_QIC(fm_ind), Ex = safe_QIC(fm_ex), AR1 = safe_QIC(fm_ar1))
+}
+
+fit_and_CIC <- function(dat) {
+  safe_CIC <- function(model) {
+    if (!inherits(model, "geeglm")) return(NA_real_)
+    res <- try(geepack::QIC(model), silent = TRUE)
+    if (inherits(res, "try-error")) return(NA_real_)
+    if (!is.null(names(res)) && "CIC" %in% names(res)) return(unname(res["CIC"]))
+    return(unname(res[3]))
+  }
+  fm_ind <- try(geeglm(Y ~ x, id = id, data = dat, family = gaussian, corstr = "independence"), silent = TRUE)
+  if (inherits(fm_ind, "geeglm")) {
+    fm_ex  <- try(update(fm_ind, corstr = "exchangeable"), silent = TRUE)
+    fm_ar1 <- try(update(fm_ind, corstr = "ar1"), silent = TRUE)
+  } else { fm_ex <- fm_ind; fm_ar1 <- fm_ind }
+  c(Ind = safe_CIC(fm_ind), Ex = safe_CIC(fm_ex), AR1 = safe_CIC(fm_ar1))
+}
+
+pmse_boot_once <- function(dat, indices, cor_str) {
+  subjects <- unique(dat$id); boot_ids <- subjects[indices]
+  boot_dat <- dat[dat$id %in% boot_ids, ]
+  fm <- geeglm(Y ~ x, id = id, data = boot_dat, family = gaussian, corstr = cor_str)
+  pred <- predict(fm, newdata = dat)
+  mean((dat$Y - pred)^2)
+}
+get_pmse_boot <- function(dat, cor_str, B = 50) {
+  n_subj <- length(unique(dat$id))
+  errs <- replicate(B, pmse_boot_once(dat, sample(1:n_subj, n_subj, replace = TRUE), cor_str))
+  mean(errs, na.rm = TRUE)
+}
+pmse_boot2_once <- function(dat, indices, cor_str) {
+  subjects <- unique(dat$id); boot_ids <- subjects[indices]
+  in_boot  <- dat$id %in% boot_ids; train_dat <- dat[in_boot, ]; test_dat  <- dat[!in_boot, ]
+  if (nrow(test_dat) == 0) return(NA_real_)
+  fm <- geeglm(Y ~ x, id = id, data = train_dat, family = gaussian, corstr = cor_str)
+  pred <- predict(fm, newdata = test_dat)
+  mean((test_dat$Y - pred)^2)
+}
+get_pmse_boot2 <- function(dat, cor_str, B = 50) {
+  n_subj <- length(unique(dat$id))
+  errs <- replicate(B, pmse_boot2_once(dat, sample(1:n_subj, n_subj, replace = TRUE), cor_str))
+  mean(errs, na.rm = TRUE)
+}
+get_pmse_bcv <- function(dat, cor_str, K = 5) {
+  subjects <- unique(dat$id); n_subj <- length(subjects)
+  fold_id <- sample(rep(1:K, length.out = n_subj))
+  fold_errs <- numeric(K)
+  for (k in 1:K) {
+    train_subj <- subjects[fold_id != k]; test_subj  <- subjects[fold_id == k]
+    train_dat <- dat[dat$id %in% train_subj, ]; test_dat  <- dat[dat$id %in% test_subj, ]
+    if (nrow(test_dat) == 0 || length(unique(test_dat$id)) < 1) { fold_errs[k] <- NA_real_; next }
+    fm <- geeglm(Y ~ x, id = id, data = train_dat, family = gaussian, corstr = cor_str)
+    pred <- predict(fm, newdata = test_dat)
+    fold_errs[k] <- mean((test_dat$Y - pred)^2)
+  }
+  mean(fold_errs, na.rm = TRUE)
+}
+compute_full_MSE <- function(dat, cor_str) {
+  fm <- geeglm(Y ~ x, id=id, data=dat, family=gaussian, corstr=cor_str)
+  pred <- predict(fm, newdata=dat)
+  mean((dat$Y - pred)^2)
+}
+
+## Single Run Wrapper (Gaussian)
+simulate_once <- function(model_type, N, T, alpha, beta, B = 50, K_bcv = 5) {
+  dat <- switch(model_type,
+                "Model1" = simulate_model1(N, T, alpha, beta),
+                "Model2" = simulate_model2(N, T, beta),
+                "Model3" = simulate_model3(N, T, beta))
+  
+  qic_vec  <- fit_and_QIC(dat); cic_vec  <- fit_and_CIC(dat)
+  qic_best <- get_best_name(qic_vec); cic_best <- get_best_name(cic_vec)
+  boot_vec <- c(Ind = get_pmse_boot(dat, "independence", B), Ex = get_pmse_boot(dat, "exchangeable", B), AR1 = get_pmse_boot(dat, "ar1", B))
+  boot2_vec <- c(Ind = get_pmse_boot2(dat, "independence", B), Ex = get_pmse_boot2(dat, "exchangeable", B), AR1 = get_pmse_boot2(dat, "ar1", B))
+  bcv_vec <- c(Ind = get_pmse_bcv(dat, "independence", K_bcv), Ex = get_pmse_bcv(dat, "exchangeable", K_bcv), AR1 = get_pmse_bcv(dat, "ar1", K_bcv))
+  mse_vec <- c(Ind = compute_full_MSE(dat, "independence"), Ex = compute_full_MSE(dat, "exchangeable"), AR1 = compute_full_MSE(dat, "ar1"))
+  
+  boot_best <- get_best_name(boot_vec); boot2_best <- get_best_name(boot2_vec); bcv_best <- get_best_name(bcv_vec)
+  delta_ic_boot_vs_qic <- if(is.na(qic_best) || is.na(boot_best)) NA_real_ else qic_vec[boot_best] - qic_vec[qic_best]
+  
+  list(qic_vec=qic_vec, cic_vec=cic_vec, boot_vec=boot_vec, boot2_vec=boot2_vec, bcv_vec=bcv_vec, mse_vec=mse_vec,
+       qic_best=qic_best, cic_best=cic_best, boot_best=boot_best, boot2_best=boot2_best, bcv_best=bcv_best, delta_ic_boot_vs_qic=delta_ic_boot_vs_qic)
+}
+
+## Parallel Run Function (Gaussian)
+###############################################################
+## 修正版: run_simulation (Gaussian)
+## 增加了 .export 参数，确保并行核心能找到函数
+###############################################################
+
+run_simulation <- function(model_type, R = 100, N = 100, T = 5, alpha = 0.5, beta = 1, B = 50, K_bcv = 5, seed_start = NULL) {
+  
+  # 定义需要传给并行核心的所有自定义函数名
+  needed_funcs <- c("simulate_once", 
+                    "simulate_model1", "simulate_model2", "simulate_model3",
+                    "fit_and_QIC", "fit_and_CIC", 
+                    "get_best_name",
+                    "pmse_boot_once", "get_pmse_boot", 
+                    "pmse_boot2_once", "get_pmse_boot2", 
+                    "get_pmse_bcv", "compute_full_MSE")
+  
+  results_list <- foreach(r = 1:R, 
+                          .packages = c("geepack", "MuMIn", "boot"),
+                          .export = needed_funcs) %dopar% {  # <<< 关键修改在这里
+                            
+    if (!is.null(seed_start)) set.seed(seed_start + r)
+    simulate_once(model_type, N, T, alpha, beta, B, K_bcv)
+  }
+  
+  qic_mat   <- do.call(rbind, lapply(results_list, function(x) x$qic_vec))
+  cic_mat   <- do.call(rbind, lapply(results_list, function(x) x$cic_vec))
+  boot_mat  <- do.call(rbind, lapply(results_list, function(x) x$boot_vec))
+  boot2_mat <- do.call(rbind, lapply(results_list, function(x) x$boot2_vec))
+  bcv_mat   <- do.call(rbind, lapply(results_list, function(x) x$bcv_vec))
+  mse_mat   <- do.call(rbind, lapply(results_list, function(x) x$mse_vec))
+  
+  qic_best_vec   <- sapply(results_list, function(x) x$qic_best)
+  cic_best_vec   <- sapply(results_list, function(x) x$cic_best)
+  boot_best_vec  <- sapply(results_list, function(x) x$boot_best)
+  boot2_best_vec <- sapply(results_list, function(x) x$boot2_best)
+  bcv_best_vec   <- sapply(results_list, function(x) x$bcv_best)
+  delta_ic_vec   <- sapply(results_list, function(x) x$delta_ic_boot_vs_qic)
+  
+  list(qic_mat=qic_mat, cic_mat=cic_mat, boot_mat=boot_mat, boot2_mat=boot2_mat, bcv_mat=bcv_mat, mse_mat=mse_mat,
+       qic_best=qic_best_vec, cic_best=cic_best_vec, boot_best=boot_best_vec, boot2_best=boot2_best_vec, bcv_best=bcv_best_vec, delta_ic_boot_vs_qic=delta_ic_vec)
+}
+# ==============================================================================
+# PART 3: Binary Models Components (Including Model 4)
+# ==============================================================================
+
+simulate_model1_bin <- function(N, T, alpha = 0.5, beta = 1) {
+  dat <- data.frame()
+  for (i in 1:N) {
+    Y_prev <- 0
+    for (t in 1:T) {
+      x_it <- rnorm(1); eta  <- alpha * Y_prev + beta * x_it; p_it <- plogis(eta)
+      Y_it <- rbinom(1, size = 1, prob = p_it)
+      dat <- rbind(dat, data.frame(id = i, time = t, x = x_it, Y = Y_it))
+      Y_prev <- Y_it
+    }
+  }
+  dat
+}
+simulate_model2_bin <- function(N, T, beta = 1) {
+  dat <- data.frame()
+  for (i in 1:N) {
+    Y_prev <- 1
+    for (t in 1:T) {
+      x_it <- rnorm(1, mean = 1, sd = 1); eta  <- Y_prev * beta * x_it; p_it <- plogis(eta)
+      Y_it <- rbinom(1, size = 1, prob = p_it)
+      dat <- rbind(dat, data.frame(id = i, time = t, x = x_it, Y = Y_it))
+      Y_prev <- Y_it
+    }
+  }
+  dat
+}
+simulate_model3_bin <- function(N, T, beta = 1) {
+  dat <- data.frame()
+  b <- rnorm(N, 0, 1)
+  for (i in 1:N) {
+    for (t in 1:T) {
+      x_it <- rnorm(1); eta  <- b[i] + beta * x_it; p_it <- plogis(eta)
+      Y_it <- rbinom(1, size = 1, prob = p_it)
+      dat <- rbind(dat, data.frame(id = i, time = t, x = x_it, Y = Y_it))
+    }
+  }
+  dat
+}
+
+# --- NEW: Model 4 (Approx Pan & Connett) ---
+simulate_model4_bin <- function(
+  N,
+  T        = 3,
+  beta0    = 0.25,
+  beta1    = -0.25,
+  beta2    = -0.25,
+  rho      = 0.5,
+  truth    = c("cs", "ind", "ar1")
+) {
+  truth <- match.arg(truth)
+  dat <- data.frame()
+  
+  for (i in 1:N) {
+    if (truth == "ind") {
+      u_vec <- rep(0, T)
+    } else if (truth == "cs") {
+      b_i  <- rnorm(1, 0, 1)
+      u_vec <- rep(b_i, T)
+    } else if (truth == "ar1") {
+      u_vec <- numeric(T)
+      u_vec[1] <- rnorm(1, 0, 1)
+      if (T > 1) {
+        for (t in 2:T) {
+          e_t <- rnorm(1, 0, 1)
+          u_vec[t] <- rho * u_vec[t-1] + sqrt(1 - rho^2) * e_t
+        }
+      }
+    }
+    
+    for (t in 1:T) {
+      x_it <- rbinom(1, size = 1, prob = 0.5)
+      eta  <- beta0 + beta1 * x_it + beta2 * (t - 1) + u_vec[t]
+      p_it <- plogis(eta)
+      Y_it <- rbinom(1, size = 1, prob = p_it)
+      dat <- rbind(dat, data.frame(id = i, time = t, x = x_it, Y = Y_it))
+    }
+  }
+  dat
+}
+
+fit_and_QIC_bin <- function(dat) {
+  safe_QIC <- function(model) {
+    if (!inherits(model, "geeglm")) return(NA_real_)
+    res <- try(geepack::QIC(model), silent = TRUE)
+    if (inherits(res, "try-error")) return(NA_real_)
+    unname(res[1])
+  }
+  fm_ind <- try(geeglm(Y ~ x, id = id, data = dat, family = binomial, corstr = "independence"), silent = TRUE)
+  if (inherits(fm_ind, "geeglm")) {
+    fm_ex  <- try(update(fm_ind, corstr = "exchangeable"), silent = TRUE)
+    fm_ar1 <- try(update(fm_ind, corstr = "ar1"), silent = TRUE)
+  } else { fm_ex <- fm_ind; fm_ar1 <- fm_ind }
+  c(Ind = safe_QIC(fm_ind), Ex = safe_QIC(fm_ex), AR1 = safe_QIC(fm_ar1))
+}
+fit_and_CIC_bin <- function(dat) {
+  safe_CIC <- function(model) {
+    if (!inherits(model, "geeglm")) return(NA_real_)
+    res <- try(geepack::QIC(model), silent = TRUE)
+    if (inherits(res, "try-error")) return(NA_real_)
+    if (!is.null(names(res)) && "CIC" %in% names(res)) return(unname(res["CIC"])) else return(unname(res[3]))
+  }
+  fm_ind <- try(geeglm(Y ~ x, id = id, data = dat, family = binomial, corstr = "independence"), silent = TRUE)
+  if (inherits(fm_ind, "geeglm")) {
+    fm_ex  <- try(update(fm_ind, corstr = "exchangeable"), silent = TRUE)
+    fm_ar1 <- try(update(fm_ind, corstr = "ar1"), silent = TRUE)
+  } else { fm_ex <- fm_ind; fm_ar1 <- fm_ind }
+  c(Ind = safe_CIC(fm_ind), Ex = safe_CIC(fm_ex), AR1 = safe_CIC(fm_ar1))
+}
+pmse_boot_once_bin <- function(dat, indices, cor_str) {
+  subjects <- unique(dat$id); boot_ids <- subjects[indices]
+  boot_dat <- dat[dat$id %in% boot_ids, ]
+  fm <- geeglm(Y ~ x, id = id, data = boot_dat, family = binomial, corstr = cor_str)
+  pred <- predict(fm, newdata = dat, type = "response")
+  mean((dat$Y - pred)^2)
+}
+get_pmse_boot_bin <- function(dat, cor_str, B = 50) {
+  n_subj <- length(unique(dat$id))
+  errs <- replicate(B, pmse_boot_once_bin(dat, sample(1:n_subj, n_subj, replace = TRUE), cor_str))
+  mean(errs, na.rm = TRUE)
+}
+pmse_boot2_once_bin <- function(dat, indices, cor_str) {
+  subjects <- unique(dat$id); boot_ids <- subjects[indices]
+  in_boot  <- dat$id %in% boot_ids; train_dat <- dat[in_boot, ]; test_dat  <- dat[!in_boot, ]
+  if (nrow(test_dat) == 0) return(NA_real_)
+  fm <- geeglm(Y ~ x, id = id, data = train_dat, family = binomial, corstr = cor_str)
+  pred <- predict(fm, newdata = test_dat, type = "response")
+  mean((test_dat$Y - pred)^2)
+}
+get_pmse_boot2_bin <- function(dat, cor_str, B = 50) {
+  n_subj <- length(unique(dat$id))
+  errs <- replicate(B, pmse_boot2_once_bin(dat, sample(1:n_subj, n_subj, replace = TRUE), cor_str))
+  mean(errs, na.rm = TRUE)
+}
+get_pmse_bcv_bin <- function(dat, cor_str, K = 5) {
+  subjects <- unique(dat$id); n_subj   <- length(subjects)
+  fold_id  <- sample(rep(1:K, length.out = n_subj))
+  fold_errs <- numeric(K)
+  for (k in 1:K) {
+    train_subj <- subjects[fold_id != k]; test_subj  <- subjects[fold_id == k]
+    train_dat <- dat[dat$id %in% train_subj, ]; test_dat  <- dat[dat$id %in% test_subj, ]
+    if (nrow(test_dat) == 0 || length(unique(test_dat$id)) < 1) { fold_errs[k] <- NA_real_; next }
+    fm <- geeglm(Y ~ x, id = id, data = train_dat, family = binomial, corstr = cor_str)
+    pred <- predict(fm, newdata = test_dat, type = "response")
+    fold_errs[k] <- mean((test_dat$Y - pred)^2)
+  }
+  mean(fold_errs, na.rm = TRUE)
+}
+compute_full_MSE_bin <- function(dat, cor_str) {
+  fm <- geeglm(Y ~ x, id = id, data = dat, family = binomial, corstr = cor_str)
+  pred <- predict(fm, newdata = dat, type = "response")
+  mean((dat$Y - pred)^2)
+}
+
+## Parallel Run Function (Binary)
+###############################################################
+## 修正版: run_simulation_bin (Binary)
+## 增加了 .export 参数，并包含了 simulate_model4_bin
+###############################################################
+
+run_simulation_bin <- function(model_type, R = 100, N = 100, T = 5, alpha = 0.5, beta = 1, B = 50, K_bcv = 5, seed_start = NULL) {
+  
+  # 必须把 simulate_once_bin 定义在 cluster 能看到的地方，或者通过 export 传入
+  # 这里我们把所有依赖的 Binary 函数都列出来
+  needed_funcs_bin <- c("simulate_once_bin", 
+                        "simulate_model1_bin", "simulate_model2_bin", 
+                        "simulate_model3_bin", "simulate_model4_bin", # 记得加 Model 4
+                        "fit_and_QIC_bin", "fit_and_CIC_bin", 
+                        "get_best_name",
+                        "pmse_boot_once_bin", "get_pmse_boot_bin", 
+                        "pmse_boot2_once_bin", "get_pmse_boot2_bin", 
+                        "get_pmse_bcv_bin", "compute_full_MSE_bin")
+
+  results_list <- foreach(r = 1:R, 
+                          .packages = c("geepack", "MuMIn", "boot"),
+                          .export = needed_funcs_bin) %dopar% { # <<< 关键修改
+                            
+    if (!is.null(seed_start)) set.seed(seed_start + r)
+    simulate_once_bin(model_type, N, T, alpha, beta, B, K_bcv)
+  }
+  
+  qic_mat   <- do.call(rbind, lapply(results_list, function(x) x$qic_vec))
+  cic_mat   <- do.call(rbind, lapply(results_list, function(x) x$cic_vec))
+  boot_mat  <- do.call(rbind, lapply(results_list, function(x) x$boot_vec))
+  boot2_mat <- do.call(rbind, lapply(results_list, function(x) x$boot2_vec))
+  bcv_mat   <- do.call(rbind, lapply(results_list, function(x) x$bcv_vec))
+  mse_mat   <- do.call(rbind, lapply(results_list, function(x) x$mse_vec))
+  
+  qic_best_vec   <- sapply(results_list, function(x) x$qic_best)
+  cic_best_vec   <- sapply(results_list, function(x) x$cic_best)
+  boot_best_vec  <- sapply(results_list, function(x) x$boot_best)
+  boot2_best_vec <- sapply(results_list, function(x) x$boot2_best)
+  bcv_best_vec   <- sapply(results_list, function(x) x$bcv_best)
+  delta_ic_vec   <- sapply(results_list, function(x) x$delta_ic_boot_vs_qic)
+  
+  list(qic_mat=qic_mat, cic_mat=cic_mat, boot_mat=boot_mat, boot2_mat=boot2_mat, bcv_mat=bcv_mat, mse_mat=mse_mat,
+       qic_best=qic_best_vec, cic_best=cic_best_vec, boot_best=boot_best_vec, boot2_best=boot2_best_vec, bcv_best=bcv_best_vec, delta_ic_boot_vs_qic=delta_ic_vec)
+}
+
+# ==============================================================================
+# PART 4: Data Processing & Batch Runner
+# ==============================================================================
+
+make_selection_freq_df <- function(res, model_name, Rlabel) {
+  structures <- c("Ind", "Ex", "AR1")
+  R <- nrow(res$qic_mat)
+  freq_QIC   <- table(factor(res$qic_best,   levels = structures)) / R
+  freq_CIC   <- table(factor(res$cic_best,   levels = structures)) / R
+  freq_BOOT  <- table(factor(res$boot_best,  levels = structures)) / R
+  freq_BOOT2 <- table(factor(res$boot2_best, levels = structures)) / R
+  freq_BCV   <- table(factor(res$bcv_best,   levels = structures)) / R
+  
+  df <- data.frame(
+    Model     = model_name,
+    Rlabel    = Rlabel,
+    Structure = rep(structures, times = 5),
+    Criterion = rep(c("QIC", "CIC", "BOOT", "BOOT2", "BCV"), each = length(structures)),
+    Frequency = c(freq_QIC, freq_CIC, freq_BOOT, freq_BOOT2, freq_BCV)
+  )
+  rownames(df) <- NULL
+  df
+}
+
+run_all_models_all_R <- function(model_names, # Removed default to force explicit passing
+                                 R_vec = c(30, 100),
+                                 run_fun,
+                                 N = 50, T = 5, alpha = 0.5, beta = 1,
+                                 B = 50, K_bcv = 5, seed_base = 1234) {
+  results_list <- list()
+  freq_list    <- list()
+  idx          <- 1
+  
+  for (m in model_names) {
+    for (Rcur in R_vec) {
+      current_seed <- if(!is.null(seed_base)) seed_base + idx * 1000 else NULL
+      cat("Running", m, "with R =", Rcur, "...\n")
+      res <- run_fun(model_type = m, R = Rcur, N = N, T = T, alpha = alpha, beta = beta, 
+                     B = B, K_bcv = K_bcv, seed_start = current_seed)
+      
+      results_list[[paste0(m, "_R", Rcur)]] <- res
+      freq_list[[idx]] <- make_selection_freq_df(res, model_name = m, Rlabel = paste0("R", Rcur))
+      idx <- idx + 1
+    }
+  }
+  list(results = results_list, freq_df = do.call(rbind, freq_list))
+}
+
+# ==============================================================================
+# PART 5: Execution & Plotting (R=30 & 100)
+# ==============================================================================
+
+# 5.1 Run Gaussian
+cat(">>> Starting Parallel Gaussian Simulations (Models 1-3)...\n")
+gaus_all <- run_all_models_all_R(
+  model_names = c("Model1", "Model2", "Model3"),
+  R_vec       = c(30, 100),
+  run_fun     = run_simulation,
+  N = 50, T = 5, alpha = 0.5, beta = 1, B = 50, K_bcv = 5,
+  seed_base   = 2025
+)
+
+# 5.2 Run Binary (Added Model 4)
+cat(">>> Starting Parallel Binary Simulations (Models 1-4)...\n")
+bin_all <- run_all_models_all_R(
+  model_names = c("Model1", "Model2", "Model3", "Model4"), # <<< Model 4 added
+  R_vec       = c(30, 100),
+  run_fun     = run_simulation_bin,
+  N = 50, T = 5, alpha = 0.5, beta = 1, B = 50, K_bcv = 5,
+  seed_base   = 3035
+)
+
+# 5.3 Stop Cluster
+stopCluster(cl)
+cat(">>> Simulation Finished. Cluster stopped.\n")
+
+# 5.4 Merge & Plot
+df_gaus <- gaus_all$freq_df; df_gaus$Type <- "Gaussian"
+df_bin  <- bin_all$freq_df;  df_bin$Type  <- "Binary"
+df_final <- rbind(df_gaus, df_bin)
+
+# Create PanelLabel
+df_final$PanelLabel <- paste0(df_final$Type, "\n(", df_final$Rlabel, ")")
+desired_levels <- c("Gaussian\n(R30)", "Gaussian\n(R100)",
+                    "Binary\n(R30)",   "Binary\n(R100)")
+df_final$PanelLabel <- factor(df_final$PanelLabel, levels = desired_levels)
+
+plot_combined_grid <- function(freq_df) {
+  ggplot(freq_df, aes(x = Structure, y = Frequency, fill = Criterion)) +
+    geom_bar(stat = "identity", position = "dodge") +
+    scale_y_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1)) +
+    facet_grid(Model ~ PanelLabel) +
+    labs(title = "Comparison of Selection Frequencies: Gaussian vs. Binary (Parallel)") +
+    theme_bw(base_size = 16) +
+    theme(
+      plot.title       = element_text(hjust = 0.5, face = "bold", size = 20),
+      strip.text       = element_text(face = "bold", size = 14),
+      strip.background = element_rect(fill = "grey90"),
+      axis.title.x     = element_text(margin = margin(t = 10), face = "bold"),
+      axis.title.y     = element_text(margin = margin(r = 10), face = "bold"),
+      legend.position  = "bottom",
+      legend.title     = element_text(face = "bold"),
+      legend.text      = element_text(size = 12)
+    )
+}
+
+p_final <- plot_combined_grid(df_final)
+print(p_final)
+```
+
+```{r}
+###############################################################
+## Step 3: 修正 run_simulation_bin 并执行
+###############################################################
+
+run_simulation_bin <- function(model_type, R = 100, N = 100, T = 5, alpha = 0.5, beta = 1, B = 50, K_bcv = 5, seed_start = NULL) {
+  
+  # 所有的依赖函数名，确保它们都在 Global Env 中定义好了
+  needed_funcs_bin <- c("simulate_once_bin", 
+                        "simulate_model1_bin", "simulate_model2_bin", 
+                        "simulate_model3_bin", "simulate_model4_bin", 
+                        "fit_and_QIC_bin", "fit_and_CIC_bin", 
+                        "get_best_name",
+                        "pmse_boot_once_bin", "get_pmse_boot_bin", 
+                        "pmse_boot2_once_bin", "get_pmse_boot2_bin", 
+                        "get_pmse_bcv_bin", "compute_full_MSE_bin")
+
+  results_list <- foreach(r = 1:R, 
+                          .packages = c("geepack", "MuMIn", "boot"),
+                          .export = needed_funcs_bin) %dopar% {
+                            
+    if (!is.null(seed_start)) set.seed(seed_start + r)
+    # 直接调用全局的 simulate_once_bin
+    simulate_once_bin(model_type, N, T, alpha, beta, B, K_bcv)
+  }
+  
+  # 后处理部分不变
+  qic_mat   <- do.call(rbind, lapply(results_list, function(x) x$qic_vec))
+  cic_mat   <- do.call(rbind, lapply(results_list, function(x) x$cic_vec))
+  boot_mat  <- do.call(rbind, lapply(results_list, function(x) x$boot_vec))
+  boot2_mat <- do.call(rbind, lapply(results_list, function(x) x$boot2_vec))
+  bcv_mat   <- do.call(rbind, lapply(results_list, function(x) x$bcv_vec))
+  mse_mat   <- do.call(rbind, lapply(results_list, function(x) x$mse_vec))
+  
+  qic_best_vec   <- sapply(results_list, function(x) x$qic_best)
+  cic_best_vec   <- sapply(results_list, function(x) x$cic_best)
+  boot_best_vec  <- sapply(results_list, function(x) x$boot_best)
+  boot2_best_vec <- sapply(results_list, function(x) x$boot2_best)
+  bcv_best_vec   <- sapply(results_list, function(x) x$bcv_best)
+  delta_ic_vec   <- sapply(results_list, function(x) x$delta_ic_boot_vs_qic)
+  
+  list(qic_mat=qic_mat, cic_mat=cic_mat, boot_mat=boot_mat, boot2_mat=boot2_mat, bcv_mat=bcv_mat, mse_mat=mse_mat,
+       qic_best=qic_best_vec, cic_best=cic_best_vec, boot_best=boot_best_vec, boot2_best=boot2_best_vec, bcv_best=bcv_best_vec, delta_ic_boot_vs_qic=delta_ic_vec)
+}
+
+# 重新运行 Binary 部分
+cat(">>> Restarting Parallel Binary Simulations (Models 1-4)...\n")
+bin_all <- run_all_models_all_R(
+  model_names = c("Model1", "Model2", "Model3", "Model4"),
+  R_vec       = c(30, 100),
+  run_fun     = run_simulation_bin,
+  N = 50, T = 5, alpha = 0.5, beta = 1, B = 50, K_bcv = 5,
+  seed_base   = 3035
+)
+
+# 停止集群
+stopCluster(cl)
+cat(">>> Simulation Finished. Cluster stopped.\n")
+
+# 数据合并与绘图 (假设 gaus_all 已经成功运行)
+df_gaus <- gaus_all$freq_df; df_gaus$Type <- "Gaussian"
+df_bin  <- bin_all$freq_df;  df_bin$Type  <- "Binary"
+df_final <- rbind(df_gaus, df_bin)
+
+df_final$PanelLabel <- paste0(df_final$Type, "\n(", df_final$Rlabel, ")")
+desired_levels <- c("Gaussian\n(R30)", "Gaussian\n(R100)",
+                    "Binary\n(R30)",   "Binary\n(R100)")
+df_final$PanelLabel <- factor(df_final$PanelLabel, levels = desired_levels)
+```
+
+
+```{r}
+library(ggplot2)
+
+###############################################################
+## 定义绘图函数
+###############################################################
+
+plot_combined_grid <- function(freq_df) {
+  ggplot(freq_df, aes(x = Structure, y = Frequency, fill = Criterion)) +
+    geom_bar(stat = "identity", position = "dodge") +
+    scale_y_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1)) +
+    
+    # 分面：行是 Model，列是 PanelLabel (Gaussian/Binary + R值)
+    facet_grid(Model ~ PanelLabel) +
+    
+    labs(title = "Comparison of Selection Frequencies: Gaussian vs. Binary (Parallel)") +
+    theme_bw(base_size = 16) +
+    theme(
+      plot.title       = element_text(hjust = 0.5, face = "bold", size = 20),
+      strip.text       = element_text(face = "bold", size = 14),
+      strip.background = element_rect(fill = "grey90"),
+      axis.title.x     = element_text(margin = margin(t = 10), face = "bold"),
+      axis.title.y     = element_text(margin = margin(r = 10), face = "bold"),
+      legend.position  = "bottom",
+      legend.title     = element_text(face = "bold"),
+      legend.text      = element_text(size = 12)
+    )
+}
+
+###############################################################
+## 生成最终图表
+###############################################################
+
+# 确保 df_final 已经存在 (来自之前的运行)
+if (exists("df_final")) {
+  p_final <- plot_combined_grid(df_final)
+  print(p_final)
+} else {
+  message("错误：找不到 df_final 对象。请确保您已经成功运行了模拟部分的代码。")
+}
+```
+
+
+
+```{r}
+p_final <- plot_combined_grid(df_final)
+print(p_final)
+```
+
+
+```{r}
+library(ggplot2)
+
+plot_combined_grid <- function(freq_df) {
+  ggplot(freq_df, aes(x = Structure, y = Frequency, fill = Criterion)) +
+    geom_bar(stat = "identity", position = position_dodge(width = 0.8), width = 0.7) +
+    scale_y_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1), expand = c(0, 0)) + # expand=0 减少内部留白
+    
+    # 使用 facet_grid 保持对齐
+    facet_grid(Model ~ PanelLabel, scales = "free_y", space = "free_y") +
+    
+    labs(title = "Comparison of Selection Frequencies: Gaussian vs. Binary",
+         x = "Correlation Structure", 
+         y = "Frequency") +
+    
+    theme_bw(base_size = 15) + # 1. 调小基础字体，让图形元素相对变大
+    theme(
+      # 2. 标题调小，去除过大的下边距
+      plot.title       = element_text(hjust = 0.5, face = "bold", size = 18, margin = margin(b = 10)),
+      
+      # 分面标签（Model1, Gaussian R30等）
+      strip.text       = element_text(face = "bold", size = 13),
+      strip.background = element_rect(fill = "grey95", color = "black"),
+      
+      # 坐标轴标题和文字
+      axis.title.x     = element_text(margin = margin(t = 10), face = "bold", size = 14),
+      axis.title.y     = element_text(margin = margin(r = 10), face = "bold", size = 14),
+      axis.text.x      = element_text(size = 12, color = "black"),
+      axis.text.y      = element_text(size = 11, color = "black"), # Y轴刻度字调小
+      
+      # 图例调整
+      legend.position  = "bottom",
+      legend.margin    = margin(t = -5), # 让图例稍微往上靠一点
+      legend.title     = element_text(face = "bold", size = 13),
+      legend.text      = element_text(size = 12),
+      legend.key.size  = unit(0.6, "cm"), # 图例色块稍微调小
+      
+      # 增加面板间距，防止太拥挤
+      panel.spacing.y  = unit(0.4, "cm") 
+    )
+}
+
+###############################################################
+## 生成并保存 (关键步骤)
+###############################################################
+
+if (exists("df_final")) {
+  p_final <- plot_combined_grid(df_final)
+  
+  # 在屏幕上打印预览 (预览窗口可能依然觉得扁，这是正常的)
+  print(p_final)
+  
+  # >>> 关键：保存为图片，强制拉长高度 <<<
+  # height = 12 (高), width = 10 (宽) -> 这样 Y 轴就会被拉得很长
+  ggsave("Selection_Frequencies_Tall.png", plot = p_final, width = 12, height = 12, dpi = 300)
+  
+  cat(">>> 图片已保存为 'Selection_Frequencies_Tall.png'。\n请在文件夹中打开该图片查看效果，Y轴已经被拉长。")
+} else {
+  message("错误：找不到 df_final 数据。")
+}
+```
+
+```{r}
+library(ggplot2)
+
+plot_combined_grid <- function(freq_df) {
+  ggplot(freq_df, aes(x = Structure, y = Frequency, fill = Criterion)) +
+    geom_bar(stat = "identity", position = position_dodge(width = 0.8), width = 0.7) +
+    scale_y_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1), expand = c(0, 0)) + 
+    
+    facet_grid(Model ~ PanelLabel, scales = "free_y", space = "free_y") +
+    
+    labs(title = "Comparison of Selection Frequencies: Gaussian vs. Binary",
+         x = "Correlation Structure", 
+         y = "Frequency") +
+    
+    theme_bw(base_size = 15) + 
+    theme(
+      plot.title       = element_text(hjust = 0.5, face = "bold", size = 18, margin = margin(b = 10)),
+      
+      # --- 关键修改区域开始 ---
+      
+      # 1. 顶部标签 (Gaussian/Binary...): 保持原样或稍大
+      strip.text.x     = element_text(face = "bold", size = 13), 
+      
+      # 2. 右侧标签 (Model1, Model2...): 调小这里的 size
+      strip.text.y     = element_text(face = "bold", size = 8), # <<< 修改这里 (例如改成 10 或 9)
+      
+      strip.background = element_rect(fill = "grey95", color = "black"),
+      
+      # --- 关键修改区域结束 ---
+      
+      axis.title.x     = element_text(margin = margin(t = 10), face = "bold", size = 14),
+      axis.title.y     = element_text(margin = margin(r = 10), face = "bold", size = 14),
+      axis.text.x      = element_text(size = 12, color = "black"),
+      axis.text.y      = element_text(size = 11, color = "black"),
+      
+      legend.position  = "bottom",
+      legend.margin    = margin(t = -5),
+      legend.title     = element_text(face = "bold", size = 13),
+      legend.text      = element_text(size = 12),
+      legend.key.size  = unit(0.6, "cm"),
+      
+      panel.spacing.y  = unit(0.4, "cm") 
+    )
+}
+
+# 重新保存图片
+if (exists("df_final")) {
+  p_final <- plot_combined_grid(df_final)
+  ggsave("Selection_Frequencies_Final.png", plot = p_final, width = 12, height = 12, dpi = 300)
+  print(p_final)
+}
+```
+

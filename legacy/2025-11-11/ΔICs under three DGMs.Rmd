@@ -1,0 +1,324 @@
+---
+title: "Untitled"
+output: html_document
+date: "2025-11-16"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+###############################################################
+## stable_simulation_final_fix_v3.R
+## 最终干净版 (无无效空格)
+###############################################################
+
+library(geepack)
+library(MuMIn)
+library(boot)
+
+###############################################################
+## 1. DGM (Model 1, 2, 3)
+###############################################################
+
+# Model 1: Y_it = alpha * Y_{i,t-1} + beta * x_it + error
+simulate_model1 <- function(N, T, alpha = 0.5, beta = 1) {
+  dat <- data.frame()
+  for (i in 1:N) {
+    Y_prev <- 0
+    for (t in 1:T) {
+      x_it <- rnorm(1)
+      err  <- rnorm(1)
+      Y_it <- alpha * Y_prev + beta * x_it + err
+      dat <- rbind(dat, data.frame(id=i, time=t, x=x_it, Y=Y_it))
+      Y_prev <- Y_it
+    }
+  }
+  dat
+}
+
+# Model 2: multiplicative lagged model
+simulate_model2 <- function(N, T, beta = 1) {
+  dat <- data.frame()
+  for (i in 1:N) {
+    Y_prev <- 1
+    for (t in 1:T) {
+      x_it <- rnorm(1, mean=1, sd=1)
+      err  <- rnorm(1)
+      Y_it <- Y_prev * (beta * x_it) + err
+      dat <- rbind(dat, data.frame(id=i, time=t, x=x_it, Y=Y_it))
+      Y_prev <- Y_it
+    }
+  }
+  dat
+}
+
+# Model 3: random intercept
+simulate_model3 <- function(N, T, beta = 1) {
+  dat <- data.frame()
+  b <- rnorm(N, 0, 1)
+  for (i in 1:N) {
+    for (t in 1:T) {
+      x_it <- rnorm(1)
+      err  <- rnorm(1)
+      Y_it <- b[i] + beta * x_it + err
+      dat <- rbind(dat, data.frame(id=i, time=t, x=x_it, Y=Y_it))
+    }
+  }
+  dat
+}
+
+###############################################################
+## 1.5. 辅助函数: 安全地获取最佳结构的名称
+###############################################################
+
+get_best_name <- function(vec) {
+  # 如果全部是 NA，直接返回 NA
+  if (all(is.na(vec))) {
+    return(NA_character_)
+  }
+  
+  # 把 NA 换成 Inf，确保不会被选为最小值
+  vec2 <- ifelse(is.na(vec), Inf, vec)
+  
+  # which.min 在 vec2 上找位置，然后用原始 names 取名字
+  idx <- which.min(vec2)
+  names(vec)[idx]
+}
+
+###############################################################
+## 2 & 3. Fit GEE and Compute QIC 
+###############################################################
+
+fit_and_QIC <- function(dat) {
+  
+  # 辅助函数: 安全计算 QIC
+  safe_QIC <- function(model) {
+    if (!inherits(model, "geeglm")) {
+      return(NA_real_)
+    }
+    res <- try(geepack::QIC(model), silent = TRUE)
+    if (inherits(res, "try-error")) {
+      return(NA_real_)
+    } else {
+      # geepack::QIC 返回 c(QIC, QICu, CIC)
+      # 只要第一个元素，并去掉名字
+      return(unname(res[1]))
+    }
+  }
+  
+  # 1. 先拟合 Independence
+  fm_ind <- try(
+    geeglm(Y ~ x, id = id, data = dat,
+           family = gaussian, corstr = "independence"),
+    silent = TRUE
+  )
+  
+  # 2. 再用 update 拟合 Ex / AR1，如果 ind 成功的话
+  if (inherits(fm_ind, "geeglm")) {
+    fm_ex  <- try(update(fm_ind, corstr = "exchangeable"), silent = TRUE)
+    fm_ar1 <- try(update(fm_ind, corstr = "ar1"),           silent = TRUE)
+  } else {
+    fm_ex  <- fm_ind
+    fm_ar1 <- fm_ind
+  }
+  
+  # 3. 计算三个结构的 QIC，并强制名字为 Ind/Ex/AR1
+  qic_vec <- c(
+    Ind = safe_QIC(fm_ind),
+    Ex  = safe_QIC(fm_ex),
+    AR1 = safe_QIC(fm_ar1)
+  )
+  
+  return(qic_vec)
+}
+
+###############################################################
+## 4. PMSE bootstrap (subject-level resampling)
+###############################################################
+
+pmse_boot_once <- function(dat, indices, cor_str) {
+  subjects <- unique(dat$id)
+  boot_ids <- subjects[indices]
+  boot_dat <- dat[dat$id %in% boot_ids, ]  # 保留每个 subject 的全程数据
+  
+  fm <- geeglm(Y ~ x, id = id, data = boot_dat,
+               family = gaussian, corstr = cor_str)
+  pred <- predict(fm, newdata = dat)
+  mean((dat$Y - pred)^2)
+}
+
+get_pmse <- function(dat, cor_str, B = 50) {
+  n_subj <- length(unique(dat$id))
+  mean(replicate(
+    B,
+    pmse_boot_once(dat, sample(1:n_subj, n_subj, replace = TRUE), cor_str)
+  ))
+}
+
+
+
+###############################################################
+## 5. Full-data MSE
+###############################################################
+
+compute_full_MSE <- function(dat, cor_str) {
+  fm <- geeglm(Y ~ x, id=id, data=dat,
+               family=gaussian, corstr=cor_str)
+  pred <- predict(fm, newdata=dat)
+  mean((dat$Y - pred)^2)
+}
+
+###############################################################
+## 6. One replication (QIC + PMSE + Full MSE)
+###############################################################
+
+simulate_once <- function(model_type, N, T, alpha, beta, B=50) {
+  
+  dat <- switch(
+    model_type,
+    "Model1" = simulate_model1(N,T,alpha,beta),
+    "Model2" = simulate_model2(N,T,beta),
+    "Model3" = simulate_model3(N,T,beta)
+  )
+  
+  # Fit GEE and QIC
+  qic_vec <- fit_and_QIC(dat)
+  
+  # QIC
+  qic_best <- get_best_name(qic_vec) # 使用新的稳健函数
+  
+  # PMSE
+  pmse_vec <- c(
+    Ind = get_pmse(dat,"independence", B),
+    Ex  = get_pmse(dat,"exchangeable", B),
+    AR1 = get_pmse(dat,"ar1", B)
+  )
+  pmse_best <- get_best_name(pmse_vec) # 同样应用于此
+  
+  # Full MSE
+  mse_vec <- c(
+    Ind = compute_full_MSE(dat,"independence"),
+    Ex  = compute_full_MSE(dat,"exchangeable"),
+    AR1 = compute_full_MSE(dat,"ar1")
+  )
+  
+
+  
+  # ΔIC(PMSE-winner) = IC_PMSE - IC_QICbest
+  if (is.na(qic_best) || is.na(pmse_best)) {
+    delta_ic_pmse_vs_qic <- NA_real_
+  } else {
+    delta_ic_pmse_vs_qic <- qic_vec[pmse_best] - qic_vec[qic_best]
+  }
+
+  
+  list(
+    qic_vec = qic_vec,
+    qic_best = qic_best,
+    pmse_vec = pmse_vec,
+    pmse_best = pmse_best,
+    mse_vec = mse_vec,
+    delta_ic_pmse_vs_qic = delta_ic_pmse_vs_qic
+  )
+}
+
+###############################################################
+## 7. Run R replications
+###############################################################
+
+run_simulation <- function(model_type, R=100,
+                           N=100, T=5, alpha=0.5, beta=1, B=50) {
+  
+  qic_best_vec     <- character(R)
+  pmse_best_vec    <- character(R)
+  delta_ic_vec     <- numeric(R)
+  mse_mat          <- matrix(NA, R, 3, dimnames=list(NULL,c("Ind","Ex","AR1")))
+  qic_mat          <- matrix(NA, R, 3, dimnames=list(NULL,c("Ind","Ex","AR1")))
+  pmse_mat         <- matrix(NA, R, 3, dimnames=list(NULL,c("Ind","Ex","AR1")))
+  
+  for (r in 1:R) {
+    res <- simulate_once(model_type,N,T,alpha,beta,B)
+    
+    qic_best_vec[r]  <- res$qic_best
+    pmse_best_vec[r] <- res$pmse_best
+    delta_ic_vec[r]  <- res$delta_ic_pmse_vs_qic
+    
+    qic_mat[r,]  <- res$qic_vec
+    pmse_mat[r,] <- res$pmse_vec
+    mse_mat[r,]  <- res$mse_vec
+  }
+  
+  list(
+    qic_mat  = qic_mat,
+    pmse_mat = pmse_mat,
+    mse_mat  = mse_mat,
+    qic_best = qic_best_vec,
+    pmse_best = pmse_best_vec,
+    delta_ic_pmse_vs_qic = delta_ic_vec
+  )
+}
+
+###############################################################
+## 8. Summary output
+###############################################################
+
+summarize_results <- function(res) {
+  
+  structures <- c("Ind","Ex","AR1")
+  R <- nrow(res$qic_mat)
+  
+  summary_table <- data.frame(
+    Structure = structures,
+    mean_QIC  = colMeans(res$qic_mat, na.rm=TRUE),
+    sd_QIC    = apply(res$qic_mat,2,sd, na.rm=TRUE),
+    mean_PMSE = colMeans(res$pmse_mat, na.rm=TRUE),
+    sd_PMSE   = apply(res$pmse_mat,2,sd, na.rm=TRUE),
+    mean_MSE  = colMeans(res$mse_mat, na.rm=TRUE),
+    sd_MSE    = apply(res$mse_mat,2,sd, na.rm=TRUE),
+    freq_QIC  = table(factor(res$qic_best, levels=structures))/R,
+    freq_PMSE = table(factor(res$pmse_best, levels=structures))/R
+  )
+  
+  bins <- cut(
+    res$delta_ic_pmse_vs_qic,
+    breaks=c(-Inf,2,7,Inf),
+    labels=c("<=2","2-7",">7")
+  )
+  bucket_freq <- prop.table(table(bins))
+  
+  list(summary_table=summary_table,
+       delta_ic_summary=summary(res$delta_ic_pmse_vs_qic),
+       delta_ic_bins=bucket_freq)
+}
+```
+
+ 
+
+```{r}
+###############################################################
+## 9. RUN ALL 3 MODELS (example)
+###############################################################
+
+set.seed(123)
+
+cat("=========== Model 1 ===========\n")
+res1 <- run_simulation("Model1", R=30, N=50, T=5, alpha=0.5, beta=1, B=20)
+print(summarize_results(res1))
+
+cat("=========== Model 2 ===========\n")
+res2 <- run_simulation("Model2", R=30, N=50, T=5, beta=1, B=20)
+print(summarize_results(res2))
+
+cat("=========== Model 3 ===========\n")
+res3 <- run_simulation("Model3", R=30, N=50, T=5, beta=1, B=20)
+print(summarize_results(res3))
+
+###############################################################
+## END OF FILE
+###############################################################
+```
+
+ 
+

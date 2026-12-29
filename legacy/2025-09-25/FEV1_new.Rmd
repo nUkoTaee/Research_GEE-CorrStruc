@@ -1,0 +1,231 @@
+---
+title: "Untitled"
+output: html_document
+date: "2025-09-23"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(mvtnorm)
+```
+
+```{r}
+
+# --- helper: draw MVN given mean and covariance
+rmvn <- function(n = 1, mu, Sigma) {
+  p <- length(mu)
+  L <- chol(Sigma + 1e-10 * diag(p))   # jitter for numerical stability
+  Z <- matrix(rnorm(n * p), n, p)
+  sweep(Z %*% L, 2, mu, "+")
+}
+
+# --- build continuous-time AR(1) covariance for arbitrary time grid
+ct_ar1_cov <- function(times, sigma2, rho, delta_unit = 1) {
+  # Corr(e_t, e_s) = rho^{|t-s|/delta_unit}; Var = sigma2
+  dmat <- as.matrix(dist(times, diag = TRUE, upper = TRUE))
+  C <- rho^(dmat / delta_unit)
+  Sigma <- sigma2 * C
+  return(Sigma)
+}
+
+# --- generate individual visit schedule: unequal intervals + unequal counts
+gen_visit_times <- function(T_plan = c(0, 2, 6, 12, 18, 24), 
+                            jitter_sd = 0.3,   # months jitter
+                            min_visits = 4, max_visits = 8) {
+  # jitter planned times, then randomly keep a subset between min/max
+  t_jit <- pmax(0, T_plan + rnorm(length(T_plan), 0, jitter_sd))
+  k <- sample(min_visits:max_visits, 1)
+  sort(sample(t_jit, size = min(k, length(t_jit)), replace = FALSE))
+}
+
+# --- one-step Markov update for smoking (1=smoke, 0=not)
+#     quit_prob and relapse_prob are logits that can depend on person/time
+logit <- function(x) 1/(1+exp(-x))
+
+update_smoking <- function(prev_state, eta_quit, eta_relapse) {
+  if (prev_state == 1) {
+    # smoker -> may quit
+    pr_quit <- logit(eta_quit)
+    return(ifelse(runif(1) < pr_quit, 0, 1))
+  } else {
+    # non-smoker -> may relapse
+    pr_relapse <- logit(eta_relapse)
+    return(ifelse(runif(1) < pr_relapse, 1, 0))
+  }
+}
+
+# --- optional acute exacerbation process (pulse + recovery)
+# event prob can depend on smoking; effect decays exponentially
+simulate_exacerb <- function(times, smoke_vec, base_p = 0.05, 
+                             smoke_or = 1.6, drop = 0.15, half_life = 1.5) {
+  n <- length(times)
+  ex_flag <- rep(0, n)
+  delta <- rep(0, n)   # negative drop added to mean
+  for (j in seq_len(n)) {
+    p <- base_p * (ifelse(smoke_vec[j] == 1, smoke_or, 1))
+    ex_flag[j] <- rbinom(1, 1, min(p, 0.9))
+    if (ex_flag[j] == 1) {
+      # apply a decaying negative effect from this time onward
+      for (k in j:n) {
+        dt <- times[k] - times[j]
+        delta[k] <- delta[k] - drop * 2^(-dt/half_life)  # exponential recovery
+      }
+    }
+  }
+  list(flag = ex_flag, effect = delta)
+}
+
+# --- main generator
+simulate_fev1_lhs_style <- function(
+  N = 600,
+  # baseline distributions
+  age_mu = 50, age_sd = 7, height_mu = 170, height_sd = 9,
+  p_female = 0.45, fev1_base_mu = 2.8, fev1_base_sd = 0.5,
+  # treatment allocation
+  p_trt = 0.5,
+  # smoking process
+  p_smoke0 = 0.5,                 # baseline smoker probability
+  eta_quit_mu = -1.2, eta_quit_sd = 0.6,     # logits per person tendency
+  eta_relapse_mu = -2.0, eta_relapse_sd = 0.7,
+  trt_effect_on_quit = 0.6,                  # treatment increases quit logit
+  # mean model parameters (monthly scale)
+  beta0 = 0.0,       # intercept shift (will be added to baseline FEV1 below)
+  beta_time = -0.005,         # ~ -0.005 L per month ≈ -60 mL/yr (continuers)
+  beta_trt = 0.00,
+  beta_trt_time = 0.0008,     # treatment slows monthly decline (~+9.6 mL/yr)
+  beta_smoke = -0.10,         # current smoking penalty (level)
+  beta_cumquit = 0.03,        # gain per log(1+months since quit)
+  gamma_age = -0.01/12,       # small monthly age effect proxy (optional)
+  gamma_height = 0.02/100,    # scaled effect for height (per cm -> per month scale)
+  gamma_female = -0.08,
+  use_spline_cumquit = FALSE, # use log(1+M) by default
+  # random effects
+  tau0 = 0.25,   # SD random intercept
+  tau1 = 0.03,   # SD random slope (per month); set 0 to disable
+  corr_b01 = 0.2,
+  # measurement error & correlation
+  sigma = 0.20,  # residual SD (L)
+  rho = 0.5,     # AR(1) base correlation
+  delta_unit = 1, # time unit in months
+  # visit schedule
+  T_plan = c(0, 2, 6, 12, 18, 24),
+  jitter_sd = 0.3,
+  min_visits = 4, max_visits = 8,
+  # missingness (MAR)
+  use_MAR = TRUE, mar_intercept = -3.5, mar_smoke = 0.8, mar_recent_exac = 0.7,
+  # exacerbation
+  use_exacerb = TRUE, ex_base_p = 0.05, ex_smoke_or = 1.6, ex_drop = 0.15, ex_half_life = 1.5,
+  seed = 123
+) {
+  set.seed(seed)
+  out_list <- vector("list", N)
+  # random effects correlation
+  Sigma_b <- matrix(c(tau0^2, corr_b01*tau0*tau1,
+                      corr_b01*tau0*tau1, tau1^2), 2, 2, byrow = TRUE)
+  for (i in 1:N) {
+    # baseline
+    age <- rnorm(1, age_mu, age_sd)
+    height <- rnorm(1, height_mu, height_sd)
+    female <- rbinom(1, 1, p_female)
+    trt <- rbinom(1, 1, p_trt)
+    fev1_base <- rnorm(1, fev1_base_mu, fev1_base_sd)
+    # visit times
+    times <- gen_visit_times(T_plan, jitter_sd, min_visits, max_visits)
+    ni <- length(times)
+    # baseline smoking and personal tendencies
+    smoke <- rep(NA_integer_, ni)
+    Mquit <- rep(0, ni)  # months since quit
+    smoke[1] <- rbinom(1, 1, p_smoke0)
+    eta_q_i <- rnorm(1, eta_quit_mu, eta_quit_sd) + trt_effect_on_quit * trt
+    eta_r_i <- rnorm(1, eta_relapse_mu, eta_relapse_sd)
+    # evolve smoking path across visits (ordered by time)
+    for (j in 2:ni) {
+      # we allow time since previous visit to (optionally) modulate logits (kept simple here)
+      smoke[j] <- update_smoking(smoke[j-1], eta_q_i, eta_r_i)
+    }
+    # months since quit (reset to 0 if smoking)
+    for (j in 1:ni) {
+      if (smoke[j] == 0) {
+        # find last time being smoker before j
+        last_smoke_time <- 0
+        if (j == 1 && smoke[1] == 0) {
+          last_smoke_time <- 0
+        } else {
+          idx <- max(which(smoke[1:j] == 1))
+          last_smoke_time <- ifelse(length(idx)==0, 0, times[idx])
+        }
+        Mquit[j] <- max(0, times[j] - last_smoke_time)
+      } else {
+        Mquit[j] <- 0
+      }
+    }
+    # optional exacerbation process
+    ex_flag <- rep(0, ni); ex_eff <- rep(0, ni)
+    if (use_exacerb) {
+      ex_res <- simulate_exacerb(times, smoke, base_p = ex_base_p, 
+                                 smoke_or = ex_smoke_or, drop = ex_drop, 
+                                 half_life = ex_half_life)
+      ex_flag <- ex_res$flag
+      ex_eff  <- ex_res$effect
+    }
+    # mean function
+    gM <- if (!use_spline_cumquit) log1p(Mquit) else splines::ns(Mquit, df = 3)
+    # build design
+    time <- times
+    mu <- (beta0 +
+           beta_time * time +
+           beta_trt + beta_trt_time * (trt * time) +
+           beta_smoke * smoke +
+           beta_cumquit * (if (is.matrix(gM)) as.numeric(gM %*% rep(1, ncol(gM))) else gM) +
+           gamma_age * (age/10) +     # scaled
+           gamma_height * height + 
+           gamma_female * female)
+    # add baseline FEV1 as level
+    mu <- mu + fev1_base
+    # add exacerbation pulse (negative)
+    mu <- mu + ex_eff
+    # random effects
+    b <- drop(rmvnorm::rmvnorm(1, mean = c(0, 0), sigma = Sigma_b))
+    b0 <- b[1]; b1 <- b[2]
+    # correlated measurement error
+    Sigma_e <- ct_ar1_cov(time, sigma2 = sigma^2, rho = rho, delta_unit = delta_unit)
+    eps <- drop(rmvn(1, rep(0, ni), Sigma_e))
+    # observed FEV1
+    fev1 <- mu + b0 + b1 * time + eps
+    # MAR missingness (compute obs indicator)
+    obs <- rep(1L, ni)
+    if (use_MAR) {
+      # recent exacerbation indicator (within last 1 month)
+      recent_ex <- sapply(1:ni, function(j) any(ex_flag[max(1, j-1):j] == 1))
+      pr_miss <- logit(mar_intercept + mar_smoke * smoke + mar_recent_exac * as.integer(recent_ex))
+      miss <- rbinom(ni, 1, pr_miss)  # 1=miss
+      obs <- 1L - miss
+      fev1[obs == 0] <- NA_real_
+    }
+    out_list[[i]] <- data.frame(
+      id = i, time = time, fev1 = fev1, mu_true = mu + b0 + b1 * time,
+      smoke = smoke, months_since_quit = Mquit,
+      exac = ex_flag, ex_eff = ex_eff,
+      trt = trt, age = age, height = height, female = female,
+      fev1_base = fev1_base, obs = obs
+    )
+  }
+  do.call(rbind, out_list)
+}
+
+# ---------- example run ----------
+# install.packages("rmvnorm") if needed
+if (!requireNamespace("rmvnorm", quietly = TRUE)) {
+  install.packages("rmvnorm")
+}
+set.seed(1)
+dat <- simulate_fev1_lhs_style(N = 400)
+summary(dat$fev1)      # includes NAs if MAR used
+table(dat$obs)         # observed vs missing
+with(subset(dat, obs == 1), tapply(fev1, smoke, mean, na.rm = TRUE))
+
+```
+

@@ -1,0 +1,362 @@
+---
+title: "Untitled"
+output: html_document
+date: "2025-11-16"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+## =====================================================
+## Clean simulation script: QIC + PMSE + ΔIC
+## Three DGMs:
+##   Model 1: Additive lag (mean misspecification if lag omitted)
+##   Model 2: Multiplicative lag (strong misspecification)
+##   Model 3: Random intercept (CS correlation, mean model correct)
+## =====================================================
+
+library(geepack)
+library(MuMIn)
+
+##------------------------------------------------------
+## 0. Data-generating mechanisms (DGMs)
+##------------------------------------------------------
+
+simulate_dgm <- function(model = c("Model1", "Model2", "Model3"),
+                         N = 100, T = 5,
+                         alpha = 0.5, beta = 1) {
+  model <- match.arg(model)
+  sim_data <- data.frame()
+
+  if (model == "Model1") {
+    # Model 1: Y_it = alpha * Y_{i,t-1} + beta * x_it + error
+    for (i in 1:N) {
+      Y_prev <- 0
+      for (t in 1:T) {
+        x_it <- rnorm(1, 0, 1)
+        eps  <- rnorm(1, 0, 1)
+        Y_it <- alpha * Y_prev + beta * x_it + eps
+        sim_data <- rbind(
+          sim_data,
+          data.frame(
+            id   = i,
+            time = t,
+            x    = x_it,
+            Y    = Y_it
+          )
+        )
+        Y_prev <- Y_it
+      }
+    }
+
+  } else if (model == "Model2") {
+    # Model 2: Y_it = Y_{i,t-1} * beta * x_it + error, Y_{i0} = 1
+    for (i in 1:N) {
+      Y_prev <- 1
+      for (t in 1:T) {
+        x_it <- rnorm(1, 0, 1)
+        eps  <- rnorm(1, 0, 1)
+        Y_it <- Y_prev * (beta * x_it) + eps
+        sim_data <- rbind(
+          sim_data,
+          data.frame(
+            id   = i,
+            time = t,
+            x    = x_it,
+            Y    = Y_it
+          )
+        )
+        Y_prev <- Y_it
+      }
+    }
+
+  } else { # Model3
+    # Model 3: Y_it = b_i + beta * x_it + error, b_i ~ N(0,1)
+    b <- rnorm(N, 0, 1)
+    for (i in 1:N) {
+      for (t in 1:T) {
+        x_it <- rnorm(1, 0, 1)
+        eps  <- rnorm(1, 0, 1)
+        Y_it <- b[i] + beta * x_it + eps
+        sim_data <- rbind(
+          sim_data,
+          data.frame(
+            id   = i,
+            time = t,
+            x    = x_it,
+            Y    = Y_it
+          )
+        )
+      }
+    }
+  }
+
+  sim_data
+}
+
+##------------------------------------------------------
+## 1. Fit GEE under three working correlations
+##------------------------------------------------------
+
+fit_gee_all <- function(dat) {
+  # dat must contain: id, x, Y
+  fit_ind <- geeglm(Y ~ x, id = id, data = dat,
+                    family = gaussian, corstr = "independence")
+  fit_ex  <- update(fit_ind, corstr = "exchangeable")
+  fit_ar1 <- update(fit_ind, corstr = "ar1")
+  list(Ind = fit_ind, Ex = fit_ex, AR1 = fit_ar1)
+}
+
+##------------------------------------------------------
+## 2. Information criterion (IC) vector using QIC
+##------------------------------------------------------
+## If later you have a CIC(fit) function, replace MuMIn::QIC(f)
+## by your CIC implementation.
+
+compute_ic_vec <- function(fits) {
+  sapply(fits, function(f) MuMIn::QIC(f))
+}
+
+##------------------------------------------------------
+## 3. PMSE calculation via cluster bootstrap
+##------------------------------------------------------
+
+pmse_for_structure <- function(dat, corstr = c("independence", "exchangeable", "ar1"),
+                               B = 25) {
+  corstr <- match.arg(corstr)
+  ids <- unique(dat$id)
+  m   <- length(ids)
+  mse_vec <- numeric(B)
+
+  for (b in 1:B) {
+    # Cluster bootstrap: resample subject IDs with replacement
+    boot_ids  <- sample(ids, size = m, replace = TRUE)
+    boot_data <- dat[dat$id %in% boot_ids, ]
+
+    fit <- geeglm(Y ~ x, id = id, data = boot_data,
+                  family = gaussian, corstr = corstr)
+    mu_hat <- predict(fit, newdata = dat, type = "response")
+    mse_vec[b] <- mean((dat$Y - mu_hat)^2)
+  }
+
+  mean(mse_vec)
+}
+
+compute_pmse_vec <- function(dat, B = 25) {
+  c(
+    Ind = pmse_for_structure(dat, "independence",  B = B),
+    Ex  = pmse_for_structure(dat, "exchangeable",  B = B),
+    AR1 = pmse_for_structure(dat, "ar1",           B = B)
+  )
+}
+
+##------------------------------------------------------
+## 4. One-shot simulation: IC + PMSE + ΔIC
+##------------------------------------------------------
+
+simulate_once_IC_PMSE <- function(model = c("Model1", "Model2", "Model3"),
+                                  N = 100, T = 5,
+                                  alpha = 0.5, beta = 1,
+                                  B = 25) {
+  model <- match.arg(model)
+
+  # 1. Generate one dataset
+  dat <- simulate_dgm(model = model, N = N, T = T, alpha = alpha, beta = beta)
+
+  # 2. Fit GEE
+  fits <- fit_gee_all(dat)
+
+  # 3. QIC (IC) for each structure
+  ic_vec <- compute_ic_vec(fits)
+  # Best by IC
+  ic_best_name <- names(which.min(ic_vec))
+  # ΔIC for each structure vs IC-minimizing structure
+  delta_ic_vec <- ic_vec - min(ic_vec)
+
+  # 4. PMSE via cluster bootstrap
+  pmse_vec <- compute_pmse_vec(dat, B = B)
+  pmse_best_name <- names(which.min(pmse_vec))
+
+  # 5. ΔIC(PMSE winner vs IC winner)
+  delta_ic_pmse_vs_ic <- ic_vec[pmse_best_name] - ic_vec[ic_best_name]
+
+  list(
+    ic_vec              = ic_vec,
+    pmse_vec            = pmse_vec,
+    delta_ic_vec        = delta_ic_vec,
+    ic_best             = ic_best_name,
+    pmse_best           = pmse_best_name,
+    delta_ic_pmse_vs_ic = delta_ic_pmse_vs_ic
+  )
+}
+
+##------------------------------------------------------
+## 5. Repeat R times: store full IC/PMSE/ΔIC
+##------------------------------------------------------
+
+run_simulation_IC_PMSE <- function(model = c("Model1", "Model2", "Model3"),
+                                   R = 100,
+                                   N = 100, T = 5,
+                                   alpha = 0.5, beta = 1,
+                                   B = 25) {
+  model <- match.arg(model)
+
+  structures <- c("Ind", "Ex", "AR1")
+
+  # Matrices to store IC / PMSE / ΔIC for each replication
+  ic_mat       <- matrix(NA_real_, nrow = R, ncol = length(structures),
+                         dimnames = list(NULL, structures))
+  pmse_mat     <- matrix(NA_real_, nrow = R, ncol = length(structures),
+                         dimnames = list(NULL, structures))
+  delta_ic_mat <- matrix(NA_real_, nrow = R, ncol = length(structures),
+                         dimnames = list(NULL, structures))
+
+  # Vectors for winners and ΔIC(PMSE vs IC)
+  ic_best_vec      <- character(R)
+  pmse_best_vec    <- character(R)
+  delta_pmse_vs_ic <- numeric(R)
+
+  for (r in 1:R) {
+    res <- simulate_once_IC_PMSE(
+      model = model,
+      N = N, T = T,
+      alpha = alpha, beta = beta,
+      B = B
+    )
+
+    ic_mat[r, ]       <- res$ic_vec[structures]
+    pmse_mat[r, ]     <- res$pmse_vec[structures]
+    delta_ic_mat[r, ] <- res$delta_ic_vec[structures]
+
+    ic_best_vec[r]      <- res$ic_best
+    pmse_best_vec[r]    <- res$pmse_best
+    delta_pmse_vs_ic[r] <- res$delta_ic_pmse_vs_ic
+  }
+
+  list(
+    model              = model,
+    ic_mat             = ic_mat,
+    pmse_mat           = pmse_mat,
+    delta_ic_mat       = delta_ic_mat,
+    ic_best            = ic_best_vec,
+    pmse_best          = pmse_best_vec,
+    delta_pmse_vs_ic   = delta_pmse_vs_ic
+  )
+}
+
+##------------------------------------------------------
+## 6. Summaries: show QIC / PMSE / ΔIC and selection frequencies
+##------------------------------------------------------
+
+summarize_simulation <- function(res) {
+  structures <- colnames(res$ic_mat)
+  R <- nrow(res$ic_mat)
+
+  mean_ic   <- colMeans(res$ic_mat,   na.rm = TRUE)
+  sd_ic     <- apply(res$ic_mat,   2, sd, na.rm = TRUE)
+
+  mean_pmse <- colMeans(res$pmse_mat, na.rm = TRUE)
+  sd_pmse   <- apply(res$pmse_mat, 2, sd, na.rm = TRUE)
+
+  mean_dIC  <- colMeans(res$delta_ic_mat, na.rm = TRUE)
+  sd_dIC    <- apply(res$delta_ic_mat, 2, sd, na.rm = TRUE)
+
+  ic_freq   <- table(factor(res$ic_best,   levels = structures)) / R
+  pmse_freq <- table(factor(res$pmse_best, levels = structures)) / R
+
+  summary_table <- data.frame(
+    Structure     = structures,
+    mean_QIC      = mean_ic,
+    sd_QIC        = sd_ic,
+    mean_PMSE     = mean_pmse,
+    sd_PMSE       = sd_pmse,
+    mean_DeltaIC  = mean_dIC,
+    sd_DeltaIC    = sd_dIC,
+    IC_sel_freq   = as.numeric(ic_freq),
+    PMSE_sel_freq = as.numeric(pmse_freq)
+  )
+
+  # ΔIC(PMSE winner vs IC winner) overall summary
+  delta_summary <- summary(res$delta_pmse_vs_ic)
+
+  # Burnham–Anderson style buckets
+  cut_dcic <- cut(
+    res$delta_pmse_vs_ic,
+    breaks = c(-Inf, 2, 7, Inf),
+    labels = c("<=2", "2-7", ">7"),
+    right  = TRUE
+  )
+  delta_buckets <- prop.table(table(cut_dcic))
+
+  list(
+    summary_table           = summary_table,
+    delta_pmse_vs_ic_summary = delta_summary,
+    delta_pmse_vs_ic_buckets = delta_buckets
+  )
+}
+
+##------------------------------------------------------
+## 7. Example: run and inspect results
+##------------------------------------------------------
+
+set.seed(123)
+
+res_m1 <- run_simulation_IC_PMSE("Model1", R = 100, N = 100, T = 5,
+                                 alpha = 0.5, beta = 1, B = 25)
+res_m2 <- run_simulation_IC_PMSE("Model2", R = 100, N = 100, T = 5,
+                                 alpha = 0.5, beta = 1, B = 25)
+res_m3 <- run_simulation_IC_PMSE("Model3", R = 100, N = 100, T = 5,
+                                 alpha = 0.5, beta = 1, B = 25)
+
+sum_m1 <- summarize_simulation(res_m1)
+sum_m2 <- summarize_simulation(res_m2)
+sum_m3 <- summarize_simulation(res_m3)
+
+# Print summary tables and ΔIC info
+cat("=== Model 1 summary ===\n")
+print(sum_m1$summary_table)
+cat("\nΔIC(PMSE vs IC) summary (Model 1):\n")
+print(sum_m1$delta_pmse_vs_ic_summary)
+cat("\nΔIC(PMSE vs IC) buckets (Model 1):\n")
+print(sum_m1$delta_pmse_vs_ic_buckets)
+
+cat("\n\n=== Model 2 summary ===\n")
+print(sum_m2$summary_table)
+cat("\nΔIC(PMSE vs IC) summary (Model 2):\n")
+print(sum_m2$delta_pmse_vs_ic_summary)
+cat("\nΔIC(PMSE vs IC) buckets (Model 2):\n")
+print(sum_m2$delta_pmse_vs_ic_buckets)
+
+cat("\n\n=== Model 3 summary ===\n")
+print(sum_m3$summary_table)
+cat("\nΔIC(PMSE vs IC) summary (Model 3):\n")
+print(sum_m3$delta_pmse_vs_ic_summary)
+cat("\nΔIC(PMSE vs IC) buckets (Model 3):\n")
+print(sum_m3$delta_pmse_vs_ic_buckets)
+
+```
+```{r}
+# 先故意让它再报一次错
+res_m1 <- run_simulation_IC_PMSE("Model1", R = 3, N = 20, T = 3,
+                                 alpha = 0.5, beta = 1, B = 5)
+
+# 马上执行
+traceback()
+
+```
+
+```{r}
+library(geepack)
+set.seed(1)
+df <- data.frame(
+  id   = rep(1:10, each = 3),
+  x    = rnorm(30),
+  Y    = rnorm(30)
+)
+fit <- geeglm(Y ~ x, id = id, data = df,
+              family = gaussian, corstr = "independence")
+
+```
+

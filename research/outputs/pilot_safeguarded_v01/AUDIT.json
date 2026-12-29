@@ -1,0 +1,24 @@
+{
+  "completed": 600,
+  "scenarios": 20,
+  "fit_attempts": {
+    "full": 1950,
+    "cv": 19500,
+    "oob": 39000
+  },
+  "failed_fits": {
+    "oob": 18
+  },
+  "total_attempts": 60450,
+  "total_failures": 18,
+  "affected_replicates": 10,
+  "max_score_norm": 3.03155588777794e-08,
+  "full_fit_candidates_ineligible_for_cv": 0,
+  "primary_changes_from_cv": 266,
+  "paired_primary_comparisons": 600,
+  "elapsed_seconds": 110.00326050000149,
+  "workers": 2,
+  "replicate_seconds_sum": 197.61349589997553,
+  "integrity_checks": "passed",
+  "source_hash": "951b6ae46f28d58a5ac1c8f6ba4078806a70ceca054f332dfe2adf419a1da730"
+}

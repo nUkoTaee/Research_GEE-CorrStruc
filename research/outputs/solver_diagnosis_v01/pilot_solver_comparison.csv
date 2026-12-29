@@ -1,0 +1,4 @@
+strategy,replicates,full_failures,cv_failures,oob_failures,rescued_original_failures,new_failure_cases,all_selectors_available,min_common_oob_fraction,wall_seconds
+pilot_v02,600,0,0,19,0,0,True,0.85,101.06257190000179
+pilot_safeguarded_v01,600,0,0,18,1,0,True,0.85,110.00326050000149
+pilot_two_stage_v01,600,0,0,0,19,0,True,1.0,74.89884410000377

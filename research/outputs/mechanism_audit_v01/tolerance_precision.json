@@ -1,0 +1,92 @@
+{
+  "date": "2026-10-26",
+  "normal_quantile": 1.9599639845400536,
+  "probability_precision": [
+    {
+      "replicates": 30,
+      "probability": 0.05,
+      "mcse": 0.039791121287711076,
+      "mcse_percentage_points": 3.9791121287711078,
+      "approximate_95pct_halfwidth_percentage_points": 7.798916462837876,
+      "also_applies_to_coverage_probability": 0.95
+    },
+    {
+      "replicates": 1000,
+      "probability": 0.05,
+      "mcse": 0.006892024376045111,
+      "mcse_percentage_points": 0.689202437604511,
+      "approximate_95pct_halfwidth_percentage_points": 1.3508119557620553,
+      "also_applies_to_coverage_probability": 0.95
+    },
+    {
+      "replicates": 2000,
+      "probability": 0.05,
+      "mcse": 0.004873397172404482,
+      "mcse_percentage_points": 0.4873397172404482,
+      "approximate_95pct_halfwidth_percentage_points": 0.9551682940272119,
+      "also_applies_to_coverage_probability": 0.95
+    },
+    {
+      "replicates": 5000,
+      "probability": 0.05,
+      "mcse": 0.0030822070014844883,
+      "mcse_percentage_points": 0.3082207001484488,
+      "approximate_95pct_halfwidth_percentage_points": 0.604101471580679,
+      "also_applies_to_coverage_probability": 0.95
+    },
+    {
+      "replicates": 10000,
+      "probability": 0.05,
+      "mcse": 0.0021794494717703367,
+      "mcse_percentage_points": 0.21794494717703367,
+      "approximate_95pct_halfwidth_percentage_points": 0.4271642470794704,
+      "also_applies_to_coverage_probability": 0.95
+    }
+  ],
+  "required_R_for_probability_halfwidth": [
+    {
+      "planning_probability": 0.05,
+      "halfwidth": 0.01,
+      "approximate_required_replicates": 1825
+    },
+    {
+      "planning_probability": 0.05,
+      "halfwidth": 0.005,
+      "approximate_required_replicates": 7299
+    },
+    {
+      "planning_probability": 0.5,
+      "halfwidth": 0.01,
+      "approximate_required_replicates": 9604
+    },
+    {
+      "planning_probability": 0.5,
+      "halfwidth": 0.005,
+      "approximate_required_replicates": 38415
+    }
+  ],
+  "formulas": {
+    "proportion_mcse": "sqrt(q*(1-q)/R)",
+    "proportion_planning_R": "ceil(z_0.975^2*q*(1-q)/h^2)",
+    "paired_difference_mcse": "sd(D_1,...,D_R)/sqrt(R), D_r=metric(method,r)-metric(reference,r)",
+    "paired_difference_planning_R": "ceil((z_0.975*sd(D)/h)^2)",
+    "zero_failures_one_sided_95pct_upper": "1-0.05^(1/R), for independent Bernoulli outer replicates"
+  },
+  "zero_failures_R30_upper": 0.09503385285530419,
+  "dimensions": {
+    "outer_R": "Independent datasets per scenario; controls Monte Carlo error of reported operating characteristics, not within-fit statistical uncertainty.",
+    "sample_n": "Independent subjects per simulated dataset; changes the scientific estimation problem and power.",
+    "visits_T": "Measurements per subject; changes information and correlation complexity, not independent sample size in general.",
+    "CV_K_and_V": "Number of folds and repeated split allocations; controls training size and split-related variability. K*V*n losses are not independent subjects.",
+    "bootstrap_B": "Resamples for OOB scoring within each dataset; stabilizes that score conditional on the dataset, not outer Monte Carlo error by itself.",
+    "test_n": "Independent test subjects per replicate; controls finite-test integration noise, not amount of training information."
+  },
+  "notes": [
+    "The normal half-width formula is an approximate planning calculation, not a reliable small-R confidence interval; use Wilson/exact intervals for observed proportions where appropriate.",
+    "A 30-replicate pilot gives a noisy estimate of paired-difference SD. Scenario-wise illustrative risk half-width calculations are not a selected final R.",
+    "A precision-based extension rule should be specified prospectively. Do not stop when a favorable sign or significance threshold is reached.",
+    "Failures and OOB draws within a replicate are correlated. Do not use 39000 fits as 39000 independent trials to compute study-level Monte Carlo error.",
+    "Coverage, type-I error, rare fit failures, and paired risk differences can require different R. State the priority precision target rather than calling 1000 universally sufficient.",
+    "For sd(D) estimation from the pilot, each scenario and outcome metric keeps its own scale; Gaussian risk units and binary Brier-loss units are not pooled."
+  ]
+}

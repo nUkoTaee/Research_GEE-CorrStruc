@@ -1,0 +1,20 @@
+scenario,replicate,effect,stage,rep,structure,error
+B01_ind,10,0.35,oob,10,AR1,no convergence in 100 iterations
+B01_ind,14,0.35,oob,10,EX,no convergence in 100 iterations
+B02_latent_ex,4,0.35,oob,14,EX,no convergence in 100 iterations
+B02_latent_ex,4,0.35,oob,16,EX,no convergence in 100 iterations
+B02_latent_ex,4,0.35,oob,18,EX,no convergence in 100 iterations
+B02_latent_ex,21,0.35,oob,0,EX,no convergence in 100 iterations
+B02_latent_ex,21,0.35,oob,0,AR1,no convergence in 100 iterations
+B02_latent_ex,21,0.35,oob,13,AR1,no convergence in 100 iterations
+B02_latent_ex,21,0.35,oob,15,EX,no convergence in 100 iterations
+B02_latent_ex,21,0.35,oob,15,AR1,no convergence in 100 iterations
+B02_latent_ex,25,0.35,oob,1,EX,no convergence in 100 iterations
+B03_latent_ar1_null,3,0.0,oob,17,AR1,no convergence in 100 iterations
+B04_latent_ctar1,7,0.35,oob,9,AR1,no convergence in 100 iterations
+B04_latent_ctar1,9,0.35,oob,3,CTAR1,no convergence in 100 iterations
+B04_latent_ctar1,9,0.35,oob,7,CTAR1,no convergence in 100 iterations
+B04_latent_ctar1,13,0.35,oob,7,AR1,no convergence in 100 iterations
+B04_latent_ctar1,13,0.35,oob,7,CTAR1,no convergence in 100 iterations
+B04_latent_ctar1,21,0.35,oob,1,CTAR1,no convergence in 100 iterations
+G12_outside,24,0.35,oob,4,CTAR1,no convergence in 100 iterations

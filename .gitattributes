@@ -1,0 +1,11 @@
+# The checkpoint digest uses each core Python file's exact bytes.
+*.py text eol=lf
+*.md text eol=lf
+*.ps1 text eol=crlf
+*.R -text
+*.Rmd -text
+*.ipynb -text
+*.json -text
+*.csv -text
+*.png binary
+*.pdf binary

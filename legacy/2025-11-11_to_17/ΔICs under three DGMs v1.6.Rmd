@@ -1,0 +1,528 @@
+---
+title: "Untitled"
+output: html_document
+date: "2025-11-20"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+###############################################################
+## Complete Simulation Script
+## Including: Gaussian & Binary Models, QIC/CIC/PMSE, and Final Plotting
+###############################################################
+
+library(geepack)
+library(MuMIn)
+library(boot)
+library(ggplot2)
+
+# ==============================================================================
+# PART 1: 辅助工具 (Helper Functions)
+# ==============================================================================
+
+get_best_name <- function(vec) {
+  if (all(is.na(vec))) {
+    return(NA_character_)
+  }
+  vec2 <- ifelse(is.na(vec), Inf, vec)
+  idx <- which.min(vec2)
+  names(vec)[idx]
+}
+
+# ==============================================================================
+# PART 2: Gaussian Models (DGM, Fit, PMSE, Sim)
+# ==============================================================================
+
+## --- 2.1 DGM ---
+simulate_model1 <- function(N, T, alpha = 0.5, beta = 1) {
+  dat <- data.frame()
+  for (i in 1:N) {
+    Y_prev <- 0
+    for (t in 1:T) {
+      x_it <- rnorm(1)
+      err  <- rnorm(1)
+      Y_it <- alpha * Y_prev + beta * x_it + err
+      dat <- rbind(dat, data.frame(id=i, time=t, x=x_it, Y=Y_it))
+      Y_prev <- Y_it
+    }
+  }
+  dat
+}
+
+simulate_model2 <- function(N, T, beta = 1) {
+  dat <- data.frame()
+  for (i in 1:N) {
+    Y_prev <- 1
+    for (t in 1:T) {
+      x_it <- rnorm(1, mean=1, sd=1)
+      err  <- rnorm(1)
+      Y_it <- Y_prev * (beta * x_it) + err
+      dat <- rbind(dat, data.frame(id=i, time=t, x=x_it, Y=Y_it))
+      Y_prev <- Y_it
+    }
+  }
+  dat
+}
+
+simulate_model3 <- function(N, T, beta = 1) {
+  dat <- data.frame()
+  b <- rnorm(N, 0, 1)
+  for (i in 1:N) {
+    for (t in 1:T) {
+      x_it <- rnorm(1)
+      err  <- rnorm(1)
+      Y_it <- b[i] + beta * x_it + err
+      dat <- rbind(dat, data.frame(id=i, time=t, x=x_it, Y=Y_it))
+    }
+  }
+  dat
+}
+
+## --- 2.2 Fit & IC (Gaussian) ---
+fit_and_QIC <- function(dat) {
+  safe_QIC <- function(model) {
+    if (!inherits(model, "geeglm")) return(NA_real_)
+    res <- try(geepack::QIC(model), silent = TRUE)
+    if (inherits(res, "try-error")) return(NA_real_)
+    return(unname(res[1]))
+  }
+  
+  fm_ind <- try(geeglm(Y ~ x, id = id, data = dat, family = gaussian, corstr = "independence"), silent = TRUE)
+  if (inherits(fm_ind, "geeglm")) {
+    fm_ex  <- try(update(fm_ind, corstr = "exchangeable"), silent = TRUE)
+    fm_ar1 <- try(update(fm_ind, corstr = "ar1"), silent = TRUE)
+  } else {
+    fm_ex <- fm_ind; fm_ar1 <- fm_ind
+  }
+  
+  c(Ind = safe_QIC(fm_ind), Ex = safe_QIC(fm_ex), AR1 = safe_QIC(fm_ar1))
+}
+
+fit_and_CIC <- function(dat) {
+  safe_CIC <- function(model) {
+    if (!inherits(model, "geeglm")) return(NA_real_)
+    res <- try(geepack::QIC(model), silent = TRUE)
+    if (inherits(res, "try-error")) return(NA_real_)
+    if (!is.null(names(res)) && "CIC" %in% names(res)) return(unname(res["CIC"]))
+    return(unname(res[3]))
+  }
+  
+  fm_ind <- try(geeglm(Y ~ x, id = id, data = dat, family = gaussian, corstr = "independence"), silent = TRUE)
+  if (inherits(fm_ind, "geeglm")) {
+    fm_ex  <- try(update(fm_ind, corstr = "exchangeable"), silent = TRUE)
+    fm_ar1 <- try(update(fm_ind, corstr = "ar1"), silent = TRUE)
+  } else {
+    fm_ex <- fm_ind; fm_ar1 <- fm_ind
+  }
+  
+  c(Ind = safe_CIC(fm_ind), Ex = safe_CIC(fm_ex), AR1 = safe_CIC(fm_ar1))
+}
+
+## --- 2.3 PMSE & MSE (Gaussian) ---
+pmse_boot_once <- function(dat, indices, cor_str) {
+  subjects <- unique(dat$id)
+  boot_ids <- subjects[indices]
+  boot_dat <- dat[dat$id %in% boot_ids, ]
+  fm <- geeglm(Y ~ x, id = id, data = boot_dat, family = gaussian, corstr = cor_str)
+  pred <- predict(fm, newdata = dat)
+  mean((dat$Y - pred)^2)
+}
+
+get_pmse_boot <- function(dat, cor_str, B = 50) {
+  n_subj <- length(unique(dat$id))
+  errs <- replicate(B, pmse_boot_once(dat, sample(1:n_subj, n_subj, replace = TRUE), cor_str))
+  mean(errs, na.rm = TRUE)
+}
+
+pmse_boot2_once <- function(dat, indices, cor_str) {
+  subjects <- unique(dat$id)
+  boot_ids <- subjects[indices]
+  in_boot  <- dat$id %in% boot_ids
+  train_dat <- dat[in_boot, ]; test_dat  <- dat[!in_boot, ]
+  if (nrow(test_dat) == 0) return(NA_real_)
+  fm <- geeglm(Y ~ x, id = id, data = train_dat, family = gaussian, corstr = cor_str)
+  pred <- predict(fm, newdata = test_dat)
+  mean((test_dat$Y - pred)^2)
+}
+
+get_pmse_boot2 <- function(dat, cor_str, B = 50) {
+  n_subj <- length(unique(dat$id))
+  errs <- replicate(B, pmse_boot2_once(dat, sample(1:n_subj, n_subj, replace = TRUE), cor_str))
+  mean(errs, na.rm = TRUE)
+}
+
+get_pmse_bcv <- function(dat, cor_str, K = 5) {
+  subjects <- unique(dat$id); n_subj <- length(subjects)
+  fold_id <- sample(rep(1:K, length.out = n_subj))
+  fold_errs <- numeric(K)
+  for (k in 1:K) {
+    train_subj <- subjects[fold_id != k]; test_subj  <- subjects[fold_id == k]
+    train_dat <- dat[dat$id %in% train_subj, ]; test_dat  <- dat[dat$id %in% test_subj, ]
+    if (nrow(test_dat) == 0 || length(unique(test_dat$id)) < 1) { fold_errs[k] <- NA_real_; next }
+    fm <- geeglm(Y ~ x, id = id, data = train_dat, family = gaussian, corstr = cor_str)
+    pred <- predict(fm, newdata = test_dat)
+    fold_errs[k] <- mean((test_dat$Y - pred)^2)
+  }
+  mean(fold_errs, na.rm = TRUE)
+}
+
+compute_full_MSE <- function(dat, cor_str) {
+  fm <- geeglm(Y ~ x, id=id, data=dat, family=gaussian, corstr=cor_str)
+  pred <- predict(fm, newdata=dat)
+  mean((dat$Y - pred)^2)
+}
+
+## --- 2.4 Simulation Loop (Gaussian) ---
+simulate_once <- function(model_type, N, T, alpha, beta, B = 50, K_bcv = 5) {
+  dat <- switch(model_type,
+                "Model1" = simulate_model1(N, T, alpha, beta),
+                "Model2" = simulate_model2(N, T, beta),
+                "Model3" = simulate_model3(N, T, beta))
+  
+  qic_vec  <- fit_and_QIC(dat); cic_vec  <- fit_and_CIC(dat)
+  qic_best <- get_best_name(qic_vec); cic_best <- get_best_name(cic_vec)
+  
+  boot_vec <- c(Ind = get_pmse_boot(dat, "independence", B), Ex = get_pmse_boot(dat, "exchangeable", B), AR1 = get_pmse_boot(dat, "ar1", B))
+  boot2_vec <- c(Ind = get_pmse_boot2(dat, "independence", B), Ex = get_pmse_boot2(dat, "exchangeable", B), AR1 = get_pmse_boot2(dat, "ar1", B))
+  bcv_vec <- c(Ind = get_pmse_bcv(dat, "independence", K_bcv), Ex = get_pmse_bcv(dat, "exchangeable", K_bcv), AR1 = get_pmse_bcv(dat, "ar1", K_bcv))
+  mse_vec <- c(Ind = compute_full_MSE(dat, "independence"), Ex = compute_full_MSE(dat, "exchangeable"), AR1 = compute_full_MSE(dat, "ar1"))
+  
+  boot_best <- get_best_name(boot_vec); boot2_best <- get_best_name(boot2_vec); bcv_best <- get_best_name(bcv_vec)
+  
+  delta_ic_boot_vs_qic <- if(is.na(qic_best) || is.na(boot_best)) NA_real_ else qic_vec[boot_best] - qic_vec[qic_best]
+  
+  list(qic_vec=qic_vec, cic_vec=cic_vec, boot_vec=boot_vec, boot2_vec=boot2_vec, bcv_vec=bcv_vec, mse_vec=mse_vec,
+       qic_best=qic_best, cic_best=cic_best, boot_best=boot_best, boot2_best=boot2_best, bcv_best=bcv_best,
+       delta_ic_boot_vs_qic=delta_ic_boot_vs_qic)
+}
+
+run_simulation <- function(model_type, R = 100, N = 100, T = 5, alpha = 0.5, beta = 1, B = 50, K_bcv = 5) {
+  qic_best_vec   <- character(R); cic_best_vec   <- character(R)
+  boot_best_vec  <- character(R); boot2_best_vec <- character(R); bcv_best_vec   <- character(R)
+  delta_ic_vec   <- numeric(R)
+  structures <- c("Ind", "Ex", "AR1")
+  
+  qic_mat   <- matrix(NA, R, 3); cic_mat   <- matrix(NA, R, 3)
+  boot_mat  <- matrix(NA, R, 3); boot2_mat <- matrix(NA, R, 3)
+  bcv_mat   <- matrix(NA, R, 3); mse_mat   <- matrix(NA, R, 3)
+  
+  for (r in 1:R) {
+    res <- simulate_once(model_type, N, T, alpha, beta, B, K_bcv)
+    qic_best_vec[r]   <- res$qic_best; cic_best_vec[r]   <- res$cic_best
+    boot_best_vec[r]  <- res$boot_best; boot2_best_vec[r] <- res$boot2_best; bcv_best_vec[r]   <- res$bcv_best
+    delta_ic_vec[r]   <- res$delta_ic_boot_vs_qic
+    qic_mat[r, ]   <- res$qic_vec; cic_mat[r, ]   <- res$cic_vec
+    boot_mat[r, ]  <- res$boot_vec; boot2_mat[r, ] <- res$boot2_vec; bcv_mat[r, ]   <- res$bcv_vec
+    mse_mat[r, ]   <- res$mse_vec
+  }
+  
+  list(qic_mat=qic_mat, cic_mat=cic_mat, boot_mat=boot_mat, boot2_mat=boot2_mat, bcv_mat=bcv_mat, mse_mat=mse_mat,
+       qic_best=qic_best_vec, cic_best=cic_best_vec, boot_best=boot_best_vec, boot2_best=boot2_best_vec, bcv_best=bcv_best_vec,
+       delta_ic_boot_vs_qic=delta_ic_vec)
+}
+
+# ==============================================================================
+# PART 3: Binary Models (DGM, Fit, PMSE, Sim)
+# ==============================================================================
+
+## --- 3.1 DGM (Binary) ---
+simulate_model1_bin <- function(N, T, alpha = 0.5, beta = 1) {
+  dat <- data.frame()
+  for (i in 1:N) {
+    Y_prev <- 0
+    for (t in 1:T) {
+      x_it <- rnorm(1)
+      eta  <- alpha * Y_prev + beta * x_it
+      p_it <- plogis(eta)
+      Y_it <- rbinom(1, size = 1, prob = p_it)
+      dat <- rbind(dat, data.frame(id = i, time = t, x = x_it, Y = Y_it))
+      Y_prev <- Y_it
+    }
+  }
+  dat
+}
+
+simulate_model2_bin <- function(N, T, beta = 1) {
+  dat <- data.frame()
+  for (i in 1:N) {
+    Y_prev <- 1
+    for (t in 1:T) {
+      x_it <- rnorm(1, mean = 1, sd = 1)
+      eta  <- Y_prev * beta * x_it
+      p_it <- plogis(eta)
+      Y_it <- rbinom(1, size = 1, prob = p_it)
+      dat <- rbind(dat, data.frame(id = i, time = t, x = x_it, Y = Y_it))
+      Y_prev <- Y_it
+    }
+  }
+  dat
+}
+
+simulate_model3_bin <- function(N, T, beta = 1) {
+  dat <- data.frame()
+  b <- rnorm(N, 0, 1)
+  for (i in 1:N) {
+    for (t in 1:T) {
+      x_it <- rnorm(1)
+      eta  <- b[i] + beta * x_it
+      p_it <- plogis(eta)
+      Y_it <- rbinom(1, size = 1, prob = p_it)
+      dat <- rbind(dat, data.frame(id = i, time = t, x = x_it, Y = Y_it))
+    }
+  }
+  dat
+}
+
+## --- 3.2 Fit & IC (Binary) ---
+fit_and_QIC_bin <- function(dat) {
+  safe_QIC <- function(model) {
+    if (!inherits(model, "geeglm")) return(NA_real_)
+    res <- try(geepack::QIC(model), silent = TRUE)
+    if (inherits(res, "try-error")) return(NA_real_)
+    unname(res[1])
+  }
+  fm_ind <- try(geeglm(Y ~ x, id = id, data = dat, family = binomial, corstr = "independence"), silent = TRUE)
+  if (inherits(fm_ind, "geeglm")) {
+    fm_ex  <- try(update(fm_ind, corstr = "exchangeable"), silent = TRUE)
+    fm_ar1 <- try(update(fm_ind, corstr = "ar1"), silent = TRUE)
+  } else {
+    fm_ex <- fm_ind; fm_ar1 <- fm_ind
+  }
+  c(Ind = safe_QIC(fm_ind), Ex = safe_QIC(fm_ex), AR1 = safe_QIC(fm_ar1))
+}
+
+fit_and_CIC_bin <- function(dat) {
+  safe_CIC <- function(model) {
+    if (!inherits(model, "geeglm")) return(NA_real_)
+    res <- try(geepack::QIC(model), silent = TRUE)
+    if (inherits(res, "try-error")) return(NA_real_)
+    if (!is.null(names(res)) && "CIC" %in% names(res)) return(unname(res["CIC"])) else return(unname(res[3]))
+  }
+  fm_ind <- try(geeglm(Y ~ x, id = id, data = dat, family = binomial, corstr = "independence"), silent = TRUE)
+  if (inherits(fm_ind, "geeglm")) {
+    fm_ex  <- try(update(fm_ind, corstr = "exchangeable"), silent = TRUE)
+    fm_ar1 <- try(update(fm_ind, corstr = "ar1"), silent = TRUE)
+  } else {
+    fm_ex <- fm_ind; fm_ar1 <- fm_ind
+  }
+  c(Ind = safe_CIC(fm_ind), Ex = safe_CIC(fm_ex), AR1 = safe_CIC(fm_ar1))
+}
+
+## --- 3.3 PMSE & MSE (Binary) ---
+pmse_boot_once_bin <- function(dat, indices, cor_str) {
+  subjects <- unique(dat$id); boot_ids <- subjects[indices]
+  boot_dat <- dat[dat$id %in% boot_ids, ]
+  fm <- geeglm(Y ~ x, id = id, data = boot_dat, family = binomial, corstr = cor_str)
+  pred <- predict(fm, newdata = dat, type = "response")
+  mean((dat$Y - pred)^2)
+}
+get_pmse_boot_bin <- function(dat, cor_str, B = 50) {
+  n_subj <- length(unique(dat$id))
+  errs <- replicate(B, pmse_boot_once_bin(dat, sample(1:n_subj, n_subj, replace = TRUE), cor_str))
+  mean(errs, na.rm = TRUE)
+}
+
+pmse_boot2_once_bin <- function(dat, indices, cor_str) {
+  subjects <- unique(dat$id); boot_ids <- subjects[indices]
+  in_boot  <- dat$id %in% boot_ids
+  train_dat <- dat[in_boot, ]; test_dat  <- dat[!in_boot, ]
+  if (nrow(test_dat) == 0) return(NA_real_)
+  fm <- geeglm(Y ~ x, id = id, data = train_dat, family = binomial, corstr = cor_str)
+  pred <- predict(fm, newdata = test_dat, type = "response")
+  mean((test_dat$Y - pred)^2)
+}
+get_pmse_boot2_bin <- function(dat, cor_str, B = 50) {
+  n_subj <- length(unique(dat$id))
+  errs <- replicate(B, pmse_boot2_once_bin(dat, sample(1:n_subj, n_subj, replace = TRUE), cor_str))
+  mean(errs, na.rm = TRUE)
+}
+
+get_pmse_bcv_bin <- function(dat, cor_str, K = 5) {
+  subjects <- unique(dat$id); n_subj   <- length(subjects)
+  fold_id  <- sample(rep(1:K, length.out = n_subj))
+  fold_errs <- numeric(K)
+  for (k in 1:K) {
+    train_subj <- subjects[fold_id != k]; test_subj  <- subjects[fold_id == k]
+    train_dat <- dat[dat$id %in% train_subj, ]; test_dat  <- dat[dat$id %in% test_subj, ]
+    if (nrow(test_dat) == 0 || length(unique(test_dat$id)) < 1) { fold_errs[k] <- NA_real_; next }
+    fm <- geeglm(Y ~ x, id = id, data = train_dat, family = binomial, corstr = cor_str)
+    pred <- predict(fm, newdata = test_dat, type = "response")
+    fold_errs[k] <- mean((test_dat$Y - pred)^2)
+  }
+  mean(fold_errs, na.rm = TRUE)
+}
+
+compute_full_MSE_bin <- function(dat, cor_str) {
+  fm <- geeglm(Y ~ x, id = id, data = dat, family = binomial, corstr = cor_str)
+  pred <- predict(fm, newdata = dat, type = "response")
+  mean((dat$Y - pred)^2)
+}
+
+## --- 3.4 Simulation Loop (Binary) ---
+simulate_once_bin <- function(model_type, N, T, alpha, beta, B = 50, K_bcv = 5) {
+  dat <- switch(model_type,
+                "Model1" = simulate_model1_bin(N, T, alpha, beta),
+                "Model2" = simulate_model2_bin(N, T, beta),
+                "Model3" = simulate_model3_bin(N, T, beta))
+  
+  qic_vec  <- fit_and_QIC_bin(dat); cic_vec  <- fit_and_CIC_bin(dat)
+  qic_best <- get_best_name(qic_vec); cic_best <- get_best_name(cic_vec)
+  
+  boot_vec <- c(Ind = get_pmse_boot_bin(dat, "independence", B), Ex  = get_pmse_boot_bin(dat, "exchangeable", B), AR1 = get_pmse_boot_bin(dat, "ar1", B))
+  boot2_vec <- c(Ind = get_pmse_boot2_bin(dat, "independence", B), Ex  = get_pmse_boot2_bin(dat, "exchangeable", B), AR1 = get_pmse_boot2_bin(dat, "ar1", B))
+  bcv_vec <- c(Ind = get_pmse_bcv_bin(dat, "independence", K_bcv), Ex  = get_pmse_bcv_bin(dat, "exchangeable", K_bcv), AR1 = get_pmse_bcv_bin(dat, "ar1", K_bcv))
+  mse_vec <- c(Ind = compute_full_MSE_bin(dat, "independence"), Ex  = compute_full_MSE_bin(dat, "exchangeable"), AR1 = compute_full_MSE_bin(dat, "ar1"))
+  
+  boot_best <- get_best_name(boot_vec); boot2_best <- get_best_name(boot2_vec); bcv_best <- get_best_name(bcv_vec)
+  
+  delta_ic_boot_vs_qic <- if(is.na(qic_best) || is.na(boot_best)) NA_real_ else qic_vec[boot_best] - qic_vec[qic_best]
+  
+  list(qic_vec=qic_vec, cic_vec=cic_vec, boot_vec=boot_vec, boot2_vec=boot2_vec, bcv_vec=bcv_vec, mse_vec=mse_vec,
+       qic_best=qic_best, cic_best=cic_best, boot_best=boot_best, boot2_best=boot2_best, bcv_best=bcv_best,
+       delta_ic_boot_vs_qic=delta_ic_boot_vs_qic)
+}
+
+run_simulation_bin <- function(model_type, R = 100, N = 100, T = 5, alpha = 0.5, beta = 1, B = 50, K_bcv = 5) {
+  qic_best_vec   <- character(R); cic_best_vec   <- character(R)
+  boot_best_vec  <- character(R); boot2_best_vec <- character(R); bcv_best_vec   <- character(R)
+  delta_ic_vec   <- numeric(R)
+  structures <- c("Ind", "Ex", "AR1")
+  
+  qic_mat   <- matrix(NA, R, 3); cic_mat   <- matrix(NA, R, 3)
+  boot_mat  <- matrix(NA, R, 3); boot2_mat <- matrix(NA, R, 3)
+  bcv_mat   <- matrix(NA, R, 3); mse_mat   <- matrix(NA, R, 3)
+  
+  for (r in 1:R) {
+    res <- simulate_once_bin(model_type, N, T, alpha, beta, B, K_bcv)
+    qic_best_vec[r]   <- res$qic_best; cic_best_vec[r]   <- res$cic_best
+    boot_best_vec[r]  <- res$boot_best; boot2_best_vec[r] <- res$boot2_best; bcv_best_vec[r]   <- res$bcv_best
+    delta_ic_vec[r]   <- res$delta_ic_boot_vs_qic
+    qic_mat[r, ]   <- res$qic_vec; cic_mat[r, ]   <- res$cic_vec
+    boot_mat[r, ]  <- res$boot_vec; boot2_mat[r, ] <- res$boot2_vec; bcv_mat[r, ]   <- res$bcv_vec
+    mse_mat[r, ]   <- res$mse_vec
+  }
+  
+  list(qic_mat=qic_mat, cic_mat=cic_mat, boot_mat=boot_mat, boot2_mat=boot2_mat, bcv_mat=bcv_mat, mse_mat=mse_mat,
+       qic_best=qic_best_vec, cic_best=cic_best_vec, boot_best=boot_best_vec, boot2_best=boot2_best_vec, bcv_best=bcv_best_vec,
+       delta_ic_boot_vs_qic=delta_ic_vec)
+}
+
+
+# ==============================================================================
+# PART 4: Data Processing & Batch Runner Helpers
+# ==============================================================================
+
+## 4.1 Data Frame Maker
+make_selection_freq_df <- function(res, model_name, Rlabel) {
+  structures <- c("Ind", "Ex", "AR1")
+  R <- nrow(res$qic_mat)
+  
+  freq_QIC   <- table(factor(res$qic_best,   levels = structures)) / R
+  freq_CIC   <- table(factor(res$cic_best,   levels = structures)) / R
+  freq_BOOT  <- table(factor(res$boot_best,  levels = structures)) / R
+  freq_BOOT2 <- table(factor(res$boot2_best, levels = structures)) / R
+  freq_BCV   <- table(factor(res$bcv_best,   levels = structures)) / R
+  
+  df <- data.frame(
+    Model     = model_name,
+    Rlabel    = Rlabel,
+    Structure = rep(structures, times = 5),
+    Criterion = rep(c("QIC", "CIC", "BOOT", "BOOT2", "BCV"), each = length(structures)),
+    Frequency = c(freq_QIC, freq_CIC, freq_BOOT, freq_BOOT2, freq_BCV)
+  )
+  rownames(df) <- NULL
+  df
+}
+
+## 4.2 Batch Runner
+run_all_models_all_R <- function(model_names = c("Model1", "Model2", "Model3"),
+                                 R_vec = c(30, 50),
+                                 run_fun = run_simulation,
+                                 N = 50, T = 5, alpha = 0.5, beta = 1,
+                                 B = 50, K_bcv = 5, seed_base = 1234) {
+  results_list <- list()
+  freq_list    <- list()
+  idx          <- 1
+  
+  for (m in model_names) {
+    for (Rcur in R_vec) {
+      if (!is.null(seed_base)) set.seed(seed_base + idx)
+      cat("Running", m, "with R =", Rcur, "...\n")
+      
+      res <- run_fun(model_type = m, R = Rcur, N = N, T = T, alpha = alpha, beta = beta, B = B, K_bcv = K_bcv)
+      
+      results_list[[paste0(m, "_R", Rcur)]] <- res
+      freq_list[[idx]] <- make_selection_freq_df(res, model_name = m, Rlabel = paste0("R", Rcur))
+      idx <- idx + 1
+    }
+  }
+  list(results = results_list, freq_df = do.call(rbind, freq_list))
+}
+
+# ==============================================================================
+# PART 5: Execution & Plotting (Gaussian Left, Binary Right, R=30 & 50)
+# ==============================================================================
+
+# 5.1 Run Gaussian (R=30, 50)
+cat(">>> Running Gaussian Simulations...\n")
+gaus_all <- run_all_models_all_R(
+  model_names = c("Model1", "Model2", "Model3"),
+  R_vec       = c(30, 50),
+  run_fun     = run_simulation,
+  N = 50, T = 5, alpha = 0.5, beta = 1, B = 50, K_bcv = 5,
+  seed_base   = 2025
+)
+
+# 5.2 Run Binary (R=30, 50)
+cat(">>> Running Binary Simulations...\n")
+bin_all <- run_all_models_all_R(
+  model_names = c("Model1", "Model2", "Model3"),
+  R_vec       = c(30, 50),
+  run_fun     = run_simulation_bin,
+  N = 50, T = 5, alpha = 0.5, beta = 1, B = 50, K_bcv = 5,
+  seed_base   = 3035
+)
+
+# 5.3 Combine Data
+df_gaus <- gaus_all$freq_df
+df_bin  <- bin_all$freq_df
+
+df_gaus$Type <- "Gaussian"
+df_bin$Type  <- "Binary"
+df_final <- rbind(df_gaus, df_bin)
+
+# Create Factor for Ordering: Gaussian(R30) -> Gaussian(R50) -> Binary(R30) -> Binary(R50)
+df_final$PanelLabel <- paste0(df_final$Type, "\n(", df_final$Rlabel, ")")
+desired_levels <- c("Gaussian\n(R30)", "Gaussian\n(R50)", "Binary\n(R30)", "Binary\n(R50)")
+df_final$PanelLabel <- factor(df_final$PanelLabel, levels = desired_levels)
+
+# 5.4 Plotting Function
+plot_combined_grid <- function(freq_df) {
+  ggplot(freq_df, aes(x = Structure, y = Frequency, fill = Criterion)) +
+    geom_bar(stat = "identity", position = "dodge") +
+    scale_y_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1)) +
+    facet_grid(Model ~ PanelLabel) +
+    labs(title = "Comparison of Selection Frequencies: Gaussian vs. Binary") +
+    theme_bw(base_size = 16) +
+    theme(
+      plot.title       = element_text(hjust = 0.5, face = "bold", size = 20),
+      strip.text       = element_text(face = "bold", size = 14),
+      strip.background = element_rect(fill = "grey90"),
+      axis.title.x     = element_text(margin = margin(t = 10), face = "bold"),
+      axis.title.y     = element_text(margin = margin(r = 10), face = "bold"),
+      legend.position  = "bottom",
+      legend.title     = element_text(face = "bold"),
+      legend.text      = element_text(size = 12)
+    )
+}
+
+# 5.5 Print Plot
+p_final <- plot_combined_grid(df_final)
+print(p_final)
+```
+
+
+

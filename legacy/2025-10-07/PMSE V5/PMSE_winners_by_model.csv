@@ -1,0 +1,4 @@
+model,winner_BOOT_corstr,winner_BOOT_value,winner_BOOT2_corstr,winner_BOOT2_value,winner_BCV_corstr,winner_BCV_value
+M0,independence,0.306138113631552,independence,0.310127387277846,independence,0.315375494281735
+M1,independence,0.305829919909013,independence,0.310226707269509,independence,0.316240227079524
+M2,independence,0.305631625594112,independence,0.310023306213022,independence,0.316104686556573

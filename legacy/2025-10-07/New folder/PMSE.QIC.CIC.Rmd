@@ -1,0 +1,677 @@
+---
+title: "Untitled"
+output: html_document
+date: "2025-10-07"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+# ===================================================================
+# GEE模型选择实证分析 - V6 (PMSE + QIC/CIC 统一版)
+# 说明：
+#  - 复用你V5的数据预处理与最终均值模型 form_final
+#  - 在相同候选相关结构集合下，同时输出 PMSE & QIC/CIC
+#  - 指标统一：预测(Boot/Boot2/BCV)、可估性(fit_ok_rate)、稳定性(BCV分布)、
+#             推断(QIC/CIC/QICu/QICC)、效率(robust SE)
+# ===================================================================
+
+suppressPackageStartupMessages({
+  if (!require("geepack")) install.packages("geepack"); library(geepack)
+  if (!require("dplyr"))   install.packages("dplyr");   library(dplyr)
+  if (!require("tidyr"))   install.packages("tidyr");   library(tidyr)
+  if (!require("purrr"))   install.packages("purrr");   library(purrr)
+})
+
+rm(list = ls()); message("工作环境已清理。")
+
+# ========= 0) 配置 =========
+infile <- "fev1_sim_no_missing.csv"
+stopifnot(file.exists(infile))
+B_boot <- 100              # PMSE自助次数（推荐>=25；最终稳健性可提到100/200）
+set.seed(123)
+
+# 候选工作相关结构（可随时扩展）
+corset <- c("independence","exchangeable","ar1","unstructured")  # 如不稳，可先用前三个
+
+# ========= 1) 数据读取与准备（沿用V5） =========
+df <- read.csv(infile, header = TRUE, stringsAsFactors = FALSE)
+
+df$id      <- as.factor(df$id)
+df$female  <- factor(df$female, levels = c(0,1), labels = c("male","female"))
+df$fev1    <- as.numeric(df$fev1)
+df$time    <- as.numeric(df$time)
+
+smoke_state <- ifelse(df$never_smoker == 1, "never",
+                      ifelse(df$smoke == 1, "current",
+                             ifelse(df$months_since_quit > 0, "former", "never")))
+df$smoke_state <- factor(smoke_state, levels = c("never","former","current"))
+
+mean_quit_duration <- mean(df$months_since_quit[df$smoke_state == "former"], na.rm = TRUE)
+df$duration_former_centered <- ifelse(df$smoke_state == "former",
+                                      df$months_since_quit - mean_quit_duration, 0)
+
+df <- df[order(df$id, df$time), ]
+message("数据读取和预处理完成。")
+
+# ========= 2) 最终均值模型（沿用V5） =========
+form_final <- fev1 ~ time + trt + smoke_state + duration_former_centered +
+                     ex_eff + age + height + female + fev1_base
+message("最终均值模型已设定。")
+
+# ========= 3) 工具函数（两侧共用） =========
+lhs_var <- function(formula) all.vars(formula[[2]])[1]
+
+tidy_gee <- function(fit) {
+  sm <- summary(fit)
+  tb <- as.data.frame(sm$coefficients)
+  cn <- colnames(tb)
+  se_col <- cn[grepl("S\\.E\\.|Std\\.err|std\\.error", cn, ignore.case = TRUE)]
+  p_col  <- cn[grepl("Pr|p", cn, ignore.case = TRUE)]
+  if (length(se_col)==0) se_col <- "Std.err"
+  if (length(p_col)==0)  p_col <- tail(cn, 1)
+  tibble::tibble(
+    term = rownames(tb),
+    estimate = tb[[1]],
+    robust_se = tb[[se_col[1]]],
+    z = if ("Wald" %in% cn) tb[["Wald"]] else tb[[1]]/tb[[se_col[1]]],
+    p = tb[[p_col[1]]]
+  )
+}
+
+# ========= 4) QIC/CIC（沿用你V5的稳健封装） =========
+get_qic_cic_robust <- function(form, data, id_var, family,
+                               corstrs = c("independence","exchangeable","ar1","unstructured")) {
+  data_internal <- data
+  names(data_internal)[names(data_internal) == id_var] <- ".internal_id"
+  results_list <- list(); coef_list <- list()
+  for (cor_name in corstrs) {
+    fit <- try(geeglm(formula = form, data = data_internal, id = .internal_id,
+                      family = family, corstr = cor_name, std.err = "san.se"),
+               silent = TRUE)
+    if (inherits(fit, "try-error")) {
+      results_list[[cor_name]] <- data.frame(corstr = cor_name, QIC = NA, CIC = NA, QICu = NA, QICC = NA, status = "fit_failed")
+      next
+    }
+    qic_results <- try(QIC(fit), silent = TRUE)
+    if (inherits(qic_results, "try-error")) {
+      results_list[[cor_name]] <- data.frame(corstr = cor_name, QIC = NA, CIC = NA, QICu = NA, QICC = NA, status = "qic_failed")
+    } else {
+      results_list[[cor_name]] <- data.frame(
+        corstr = cor_name,
+        QIC  = as.numeric(qic_results["QIC"]),
+        CIC  = as.numeric(qic_results["CIC"]),
+        QICu = as.numeric(qic_results["QICu"]),
+        QICC = as.numeric(qic_results["QICC"]),
+        status = "success"
+      )
+    }
+    coef_list[[cor_name]] <- tidy_gee(fit) %>% mutate(corstr = cor_name)
+  }
+  final_table <- do.call(rbind, results_list); rownames(final_table) <- NULL
+  final_table$rank_QIC <- rank(final_table$QIC, ties.method = "first", na.last = "keep")
+  final_table$rank_CIC <- rank(final_table$CIC, ties.method = "first", na.last = "keep")
+  list(metrics = final_table, coef = dplyr::bind_rows(coef_list))
+}
+
+# ========= 5) PMSE（BOOT / BOOT2 / BCV + 稳定性 + 效率） =========
+balanced_cluster_counts <- function(N, B = 25, seed = 20251007) {
+  set.seed(seed)
+  pool <- rep(seq_len(N), times = B)
+  pool <- sample(pool, length(pool))
+  M <- matrix(pool, nrow = N, ncol = B)
+  counts_list <- lapply(seq_len(B), function(j) tabulate(M[, j], nbins = N))
+  do.call(rbind, counts_list)  # B x N
+}
+
+materialize_boot_train <- function(data, id_vec, counts_row) {
+  pieces <- vector("list", length(id_vec)); idx <- 0L
+  for (j in seq_along(id_vec)) {
+    k <- counts_row[j]
+    if (k > 0) {
+      di <- data[data$id == id_vec[j], , drop = FALSE]
+      reps <- dplyr::bind_rows(replicate(k, di, simplify = FALSE))
+      reps$id <- paste0(reps$id, ".", seq_len(k))
+      idx <- idx + 1L; pieces[[idx]] <- reps
+    }
+  }
+  dplyr::bind_rows(pieces[seq_len(idx)])
+}
+
+fit_and_L <- function(train_df, test_df, formula, family, corstr) {
+  fam <- if (family == "gaussian") gaussian() else binomial()
+  train_df <- droplevels(train_df); test_df <- droplevels(test_df)
+  fit <- try(geeglm(formula = formula, id = id, data = train_df,
+                    family = fam, corstr = corstr, std.err = "san.se"),
+             silent = TRUE)
+  if (inherits(fit, "try-error")) return(list(L=NA_real_, coef=NULL, ok=FALSE))
+  mu <- as.numeric(predict(fit, newdata = test_df, type = "response"))
+  y  <- test_df[[lhs_var(formula)]]
+  list(L = mean((y - mu)^2), coef = tidy_gee(fit), ok=TRUE)
+}
+
+pmse_bootstrap_diagnostics <- function(data, formula,
+                                       family = c("gaussian","binomial"),
+                                       corstr = c("independence","exchangeable","ar1","unstructured"),
+                                       B = 25, seed = 20251007) {
+  family <- match.arg(family); corstr <- match.arg(corstr)
+  dat <- data %>% arrange(id, time)
+  ids <- unique(dat$id); N <- length(ids)
+  C <- balanced_cluster_counts(N, B, seed)
+
+  # Apparent for BOOT2
+  fam <- if (family == "gaussian") gaussian() else binomial()
+  fit_app <- try(geeglm(formula, id = id, data = dat,
+                        family = fam, corstr = corstr, std.err = "san.se"),
+                 silent = TRUE)
+  app_err <- if (inherits(fit_app,"try-error")) NA_real_ else {
+    mu_app <- as.numeric(predict(fit_app, newdata = dat, type = "response"))
+    mean((dat[[lhs_var(formula)]] - mu_app)^2)
+  }
+
+  boot_V_on_Vstar <- numeric(B)
+  optimism        <- numeric(B)
+  bcv_vals        <- numeric(B)
+  fit_ok_flag     <- logical(B)
+  coef_list       <- vector("list", B)
+
+  for (b in seq_len(B)) {
+    cnts <- C[b, ]
+    train_df <- materialize_boot_train(dat, ids, cnts)
+
+    got1 <- fit_and_L(train_df, dat, formula, family, corstr)      # L(V|V*)
+    boot_V_on_Vstar[b] <- got1$L; coef_list[[b]] <- got1$coef; fit_ok_flag[b] <- got1$ok
+
+    got2 <- fit_and_L(train_df, train_df, formula, family, corstr) # L(V*|V*)
+    optimism[b] <- boot_V_on_Vstar[b] - got2$L
+
+    oob_ids <- ids[cnts == 0]
+    if (length(oob_ids) > 0) {
+      test_oob <- dat %>% dplyr::filter(id %in% oob_ids)
+      got3 <- fit_and_L(train_df, test_oob, formula, family, corstr)
+      bcv_vals[b] <- got3$L
+    } else {
+      bcv_vals[b] <- NA_real_
+    }
+  }
+
+  BOOT  <- mean(boot_V_on_Vstar, na.rm = TRUE)
+  BOOT2 <- if (is.na(app_err)) NA_real_ else app_err + mean(optimism, na.rm = TRUE)
+  BCV   <- mean(bcv_vals, na.rm = TRUE)
+
+  coef_df <- dplyr::bind_rows(purrr::imap(coef_list, ~ dplyr::mutate(.x, .boot = .y)))
+  coef_summary <- coef_df %>%
+    group_by(term) %>%
+    summarise(
+      est_mean = mean(estimate, na.rm = TRUE),
+      est_sd   = sd(estimate, na.rm = TRUE),
+      se_mean  = mean(robust_se, na.rm = TRUE),
+      se_median= median(robust_se, na.rm = TRUE),
+      p_lt_0_05 = mean(p < 0.05, na.rm = TRUE),
+      n_ok = sum(is.finite(estimate)),
+      .groups = "drop"
+    )
+
+  pred_stability <- tibble::tibble(
+    B = B,
+    BCV_mean = mean(bcv_vals, na.rm=TRUE),
+    BCV_sd   = sd(bcv_vals, na.rm=TRUE),
+    BCV_q25  = quantile(bcv_vals, 0.25, na.rm=TRUE),
+    BCV_q50  = quantile(bcv_vals, 0.50, na.rm=TRUE),
+    BCV_q75  = quantile(bcv_vals, 0.75, na.rm=TRUE),
+    n_eff    = sum(is.finite(bcv_vals))
+  )
+
+  list(
+    metrics = data.frame(corstr = corstr, B = B, BOOT = BOOT, BOOT2 = BOOT2, BCV = BCV,
+                         fit_ok_rate = mean(fit_ok_flag)),
+    coef_summary = coef_summary %>% mutate(corstr = corstr),
+    pred_stability = pred_stability %>% mutate(corstr = corstr)
+  )
+}
+
+pmse_diagnostics_grid <- function(data, formula, family = c("gaussian","binomial"),
+                                  corset = c("independence","exchangeable","ar1","unstructured"),
+                                  B = 25, seed = 20251007, tag = "FINAL") {
+  family <- match.arg(family)
+  all_metrics <- list(); all_coef <- list(); all_pred <- list()
+  for (cs in corset) {
+    out <- pmse_bootstrap_diagnostics(data, formula, family, cs, B = B, seed = seed)
+    all_metrics[[cs]] <- out$metrics %>% mutate(model = tag)
+    all_coef[[cs]]    <- out$coef_summary %>% mutate(model = tag)
+    all_pred[[cs]]    <- out$pred_stability %>% mutate(model = tag)
+  }
+  list(
+    metrics = dplyr::bind_rows(all_metrics) %>% dplyr::select(model, dplyr::everything()),
+    coef_summary = dplyr::bind_rows(all_coef) %>% dplyr::select(model, corstr, dplyr::everything()),
+    pred_stability = dplyr::bind_rows(all_pred) %>% dplyr::select(model, corstr, dplyr::everything())
+  )
+}
+
+# ========= 6) 执行：PMSE + QIC/CIC =========
+message("\n--- 运行 PMSE 侧 ---")
+pmse_out <- pmse_diagnostics_grid(df, form_final, "gaussian", corset, B = B_boot, tag = "FINAL")
+PMSE_metrics        <- pmse_out$metrics
+PMSE_coef_summary   <- pmse_out$coef_summary
+PMSE_pred_stability <- pmse_out$pred_stability
+
+write.csv(PMSE_metrics,        "PMSE_metrics.csv", row.names = FALSE)
+write.csv(PMSE_coef_summary,   "PMSE_coef_summary.csv", row.names = FALSE)
+write.csv(PMSE_pred_stability, "PMSE_pred_stability.csv", row.names = FALSE)
+
+message("\n--- 运行 QIC/CIC 侧 ---")
+qic_out <- get_qic_cic_robust(form = form_final, data = df, id_var = "id", family = gaussian(), corstrs = corset)
+QIC_CIC_metrics <- qic_out$metrics %>% mutate(model = "FINAL") %>% dplyr::select(model, dplyr::everything())
+QIC_CIC_coef    <- qic_out$coef    %>% mutate(model = "FINAL") %>% dplyr::select(model, corstr, dplyr::everything())
+
+write.csv(QIC_CIC_metrics, "QIC_CIC_metrics.csv", row.names = FALSE)
+write.csv(QIC_CIC_coef,    "QIC_CIC_coef.csv",    row.names = FALSE)
+
+# ========= 7) 统一口径的合表 =========
+# 指标字典（固定）：
+#  - 预测：BOOT / BOOT2 / BCV
+#  - 可估性/稳定性：fit_ok_rate, BCV_sd, BCV分位
+#  - 推断：QIC / CIC / QICu / QICC
+#  - 效率/显著性（term级）：est_mean / se_mean / se_median / p_lt_0_05
+
+TOTAL_metrics <- PMSE_metrics %>%
+  dplyr::left_join(
+    QIC_CIC_metrics,
+    by = c("model","corstr"),
+    suffix = c("_PMSE","_IC")
+  ) %>%
+  dplyr::left_join(
+    PMSE_pred_stability,
+    by = c("model","corstr")
+  ) %>%
+  dplyr::relocate(model, corstr)
+
+TOTAL_coef <- PMSE_coef_summary %>%
+  dplyr::rename_with(~paste0(.x,"_PMSE"), -c(model,corstr,term)) %>%
+  dplyr::left_join(
+    dplyr::rename_with(QIC_CIC_coef, ~paste0(.x,"_IC"), -c(model,corstr,term)),
+    by = c("model","corstr","term")
+  )
+
+write.csv(TOTAL_metrics, "TOTAL_metrics_PMSE_QIC_CIC.csv", row.names = FALSE)
+write.csv(TOTAL_coef,    "TOTAL_coef_PMSE_QIC_CIC.csv",    row.names = FALSE)
+
+# ========= 8) 赢家速览（固定口径） =========
+winners <- TOTAL_metrics %>%
+  group_by(model) %>%
+  summarise(
+    winner_BCV_corstr   = corstr[which.min(BCV)],
+    winner_BCV_value    = min(BCV, na.rm = TRUE),
+    winner_BOOT_corstr  = corstr[which.min(BOOT)],
+    winner_BOOT_value   = min(BOOT, na.rm = TRUE),
+    winner_QIC_corstr   = corstr[which.min(QIC)],
+    winner_QIC_value    = min(QIC, na.rm = TRUE),
+    winner_CIC_corstr   = corstr[which.min(CIC)],
+    winner_CIC_value    = min(CIC, na.rm = TRUE),
+    .groups = "drop"
+  )
+write.csv(winners, "WINNERS_PMSE_vs_IC.csv", row.names = FALSE)
+
+message("\n=== V6 完成 ===")
+message("已生成：PMSE_metrics.csv, PMSE_coef_summary.csv, PMSE_pred_stability.csv")
+message("          QIC_CIC_metrics.csv, QIC_CIC_coef.csv")
+message("          TOTAL_metrics_PMSE_QIC_CIC.csv, TOTAL_coef_PMSE_QIC_CIC.csv")
+message("          WINNERS_PMSE_vs_IC.csv")
+
+```
+
+```{r}
+suppressPackageStartupMessages({
+  if (!require("geepack")) install.packages("geepack"); library(geepack)
+  if (!require("dplyr"))   install.packages("dplyr");   library(dplyr)
+  if (!require("tidyr"))   install.packages("tidyr");   library(tidyr)
+  if (!require("purrr"))   install.packages("purrr");   library(purrr)
+})
+
+rm(list = ls()); message("工作环境已清理。")
+
+# ========= 0) 配置 =========
+infile <- "fev1_sim_no_missing.csv"
+stopifnot(file.exists(infile))
+B_boot <- 25              # PMSE bootstrap 次数（最终可调大到 100 或 200）
+set.seed(20251007)
+
+# 候选工作相关结构
+corset <- c("independence","exchangeable","ar1","unstructured")
+
+# ========= 1) 数据读取与准备 =========
+df <- read.csv(infile, header = TRUE, stringsAsFactors = FALSE)
+
+df$id      <- as.factor(df$id)
+df$female  <- factor(df$female, levels = c(0,1), labels = c("male","female"))
+df$fev1    <- as.numeric(df$fev1)
+df$time    <- as.numeric(df$time)
+
+smoke_state <- ifelse(df$never_smoker == 1, "never",
+                      ifelse(df$smoke == 1, "current",
+                             ifelse(df$months_since_quit > 0, "former", "never")))
+df$smoke_state <- factor(smoke_state, levels = c("never","former","current"))
+
+mean_quit_duration <- mean(df$months_since_quit[df$smoke_state == "former"], na.rm = TRUE)
+df$duration_former_centered <- ifelse(df$smoke_state == "former",
+                                      df$months_since_quit - mean_quit_duration, 0)
+
+df <- df[order(df$id, df$time), ]
+message("数据读取和预处理完成。")
+
+# ========= 2) 最终均值模型 =========
+form_final <- fev1 ~ time + trt + smoke_state + duration_former_centered +
+                     ex_eff + age + height + female + fev1_base
+message("最终均值模型已设定。")
+
+# ========= 3) 工具函数 =========
+lhs_var <- function(formula) all.vars(formula[[2]])[1]
+
+tidy_gee <- function(fit) {
+  sm <- summary(fit)
+  tb <- as.data.frame(sm$coefficients)
+  cn <- colnames(tb)
+  se_col <- cn[grepl("S\\.E\\.|Std\\.err|std\\.error", cn, ignore.case = TRUE)]
+  p_col  <- cn[grepl("Pr|p", cn, ignore.case = TRUE)]
+  if (length(se_col) == 0) se_col <- "Std.err"
+  if (length(p_col)  == 0) p_col  <- tail(cn, 1)
+  tibble::tibble(
+    term      = rownames(tb),
+    estimate  = tb[[1]],
+    robust_se = tb[[se_col[1]]],
+    z         = if ("Wald" %in% cn) tb[["Wald"]] else tb[[1]] / tb[[se_col[1]]],
+    p         = tb[[p_col[1]]]
+  )
+}
+
+# ========= 4) QIC/CIC =========
+get_qic_cic_robust <- function(form, data, id_var, family,
+                               corstrs = c("independence","exchangeable","ar1","unstructured")) {
+  data_internal <- data
+  names(data_internal)[names(data_internal) == id_var] <- ".internal_id"
+  results_list <- list()
+  coef_list    <- list()
+
+  for (cor_name in corstrs) {
+    fit <- try(
+      geeglm(formula = form,
+             data    = data_internal,
+             id      = .internal_id,
+             family  = family,
+             corstr  = cor_name,
+             std.err = "san.se"),
+      silent = TRUE
+    )
+
+    if (inherits(fit, "try-error")) {
+      results_list[[cor_name]] <- data.frame(
+        corstr = cor_name,
+        QIC    = NA,
+        CIC    = NA,
+        QICu   = NA,
+        QICC   = NA,
+        status = "fit_failed"
+      )
+      next
+    }
+
+    qic_results <- try(QIC(fit), silent = TRUE)
+    if (inherits(qic_results, "try-error")) {
+      results_list[[cor_name]] <- data.frame(
+        corstr = cor_name,
+        QIC    = NA,
+        CIC    = NA,
+        QICu   = NA,
+        QICC   = NA,
+        status = "qic_failed"
+      )
+    } else {
+      results_list[[cor_name]] <- data.frame(
+        corstr = cor_name,
+        QIC    = as.numeric(qic_results["QIC"]),
+        CIC    = as.numeric(qic_results["CIC"]),
+        QICu   = as.numeric(qic_results["QICu"]),
+        QICC   = as.numeric(qic_results["QICC"]),
+        status = "success"
+      )
+    }
+
+    coef_list[[cor_name]] <- tidy_gee(fit) %>% mutate(corstr = cor_name)
+  }
+
+  final_table <- do.call(rbind, results_list)
+  rownames(final_table) <- NULL
+  final_table$rank_QIC <- rank(final_table$QIC, ties.method = "first", na.last = "keep")
+  final_table$rank_CIC <- rank(final_table$CIC, ties.method = "first", na.last = "keep")
+
+  list(
+    metrics = final_table,
+    coef    = dplyr::bind_rows(coef_list)
+  )
+}
+
+# ========= 5) PMSE：按 id 的 cluster bootstrap，含 BOOT/BOOT2/BCV =========
+
+# 生成 B 行、N 列的计数矩阵，每一行对应一次 bootstrap 的 id 计数
+balanced_cluster_counts <- function(N, B = 25, seed = 20251007) {
+  set.seed(seed)
+  C <- matrix(0L, nrow = B, ncol = N)
+  for (b in seq_len(B)) {
+    draw <- sample.int(N, size = N, replace = TRUE)
+    C[b, ] <- tabulate(draw, nbins = N)
+  }
+  C
+}
+
+# 根据计数把各个 cluster 复制 k 次，每个复制给一个新 id 后缀
+materialize_boot_train <- function(data, id_vec, counts_row) {
+  pieces <- vector("list", length(id_vec))
+  idx    <- 0L
+
+  for (j in seq_along(id_vec)) {
+    k <- counts_row[j]
+    if (k > 0) {
+      di <- data[data$id == id_vec[j], , drop = FALSE]
+      if (k == 1L) {
+        reps <- di
+        reps$id <- paste0(di$id[1])
+      } else {
+        reps_list <- replicate(k, di, simplify = FALSE)
+        for (r in seq_len(k)) {
+          reps_list[[r]]$id <- paste0(di$id[1], ".", r)
+        }
+        reps <- dplyr::bind_rows(reps_list)
+      }
+      idx <- idx + 1L
+      pieces[[idx]] <- reps
+    }
+  }
+
+  out <- dplyr::bind_rows(pieces[seq_len(idx)])
+  out$id <- factor(out$id)
+  out
+}
+
+fit_and_L <- function(train_df, test_df, formula, family, corstr) {
+  fam <- if (family == "gaussian") gaussian() else binomial()
+  train_df <- droplevels(train_df)
+  train_df$id <- factor(train_df$id)
+  test_df  <- droplevels(test_df)
+  test_df$id  <- factor(test_df$id)
+
+  fit <- try(
+    geeglm(formula = formula,
+           id      = id,
+           data    = train_df,
+           family  = fam,
+           corstr  = corstr,
+           std.err = "san.se"),
+    silent = TRUE
+  )
+
+  if (inherits(fit, "try-error")) {
+    return(list(L = NA_real_, coef = NULL, ok = FALSE))
+  }
+
+  mu <- as.numeric(predict(fit, newdata = test_df, type = "response"))
+  y  <- test_df[[lhs_var(formula)]]
+  list(L = mean((y - mu)^2), coef = tidy_gee(fit), ok = TRUE)
+}
+
+pmse_bootstrap_diagnostics <- function(data, formula,
+                                       family = c("gaussian","binomial"),
+                                       corstr = c("independence","exchangeable","ar1","unstructured"),
+                                       B = 25, seed = 20251007) {
+  family <- match.arg(family)
+  corstr <- match.arg(corstr)
+
+  dat <- data %>% arrange(id, time)
+  ids <- as.character(unique(dat$id))
+  N   <- length(ids)
+
+  C <- balanced_cluster_counts(N, B, seed)
+
+  # apparent error: 用全体数据拟合，再在全体数据上算 MSE
+  fam <- if (family == "gaussian") gaussian() else binomial()
+  fit_app <- try(
+    geeglm(formula, id = id, data = dat,
+           family = fam, corstr = corstr, std.err = "san.se"),
+    silent = TRUE
+  )
+  app_err <- if (inherits(fit_app, "try-error")) {
+    NA_real_
+  } else {
+    mu_app <- as.numeric(predict(fit_app, newdata = dat, type = "response"))
+    mean((dat[[lhs_var(formula)]] - mu_app)^2)
+  }
+
+  boot_V_on_Vstar <- numeric(B)  # L(V | V*)
+  optimism        <- numeric(B)  # L(V | V*) - L(V* | V*)
+  bcv_vals        <- numeric(B)  # L(oob | V*)
+  fit_ok_flag     <- logical(B)
+  coef_list       <- vector("list", B)
+
+  for (b in seq_len(B)) {
+    cnts <- C[b, ]
+    train_df <- materialize_boot_train(dat, ids, cnts)
+
+    got1 <- fit_and_L(train_df, dat, formula, family, corstr)
+    boot_V_on_Vstar[b] <- got1$L
+    coef_list[[b]]     <- got1$coef
+    fit_ok_flag[b]     <- got1$ok
+
+    got2 <- fit_and_L(train_df, train_df, formula, family, corstr)
+    optimism[b] <- boot_V_on_Vstar[b] - got2$L
+
+    oob_ids <- ids[cnts == 0L]
+    if (length(oob_ids) > 0L) {
+      test_oob <- dat %>% dplyr::filter(id %in% oob_ids)
+      got3 <- fit_and_L(train_df, test_oob, formula, family, corstr)
+      bcv_vals[b] <- got3$L
+    } else {
+      bcv_vals[b] <- NA_real_
+    }
+  }
+
+  BOOT  <- mean(boot_V_on_Vstar, na.rm = TRUE)
+  BOOT2 <- if (is.na(app_err)) NA_real_ else app_err + mean(optimism, na.rm = TRUE)
+  BCV   <- mean(bcv_vals, na.rm = TRUE)
+
+  coef_df <- dplyr::bind_rows(purrr::imap(coef_list, ~ dplyr::mutate(.x, .boot = .y)))
+  coef_summary <- coef_df %>%
+    group_by(term) %>%
+    summarise(
+      est_mean   = mean(estimate,  na.rm = TRUE),
+      est_sd     = sd(estimate,    na.rm = TRUE),
+      se_mean    = mean(robust_se, na.rm = TRUE),
+      se_median  = median(robust_se, na.rm = TRUE),
+      p_lt_0_05  = mean(p < 0.05,  na.rm = TRUE),
+      n_ok       = sum(is.finite(estimate)),
+      .groups    = "drop"
+    )
+
+  pred_stability <- tibble::tibble(
+    B        = B,
+    BCV_mean = mean(bcv_vals, na.rm = TRUE),
+    BCV_sd   = sd(bcv_vals,   na.rm = TRUE),
+    BCV_q25  = quantile(bcv_vals, 0.25, na.rm = TRUE),
+    BCV_q50  = quantile(bcv_vals, 0.50, na.rm = TRUE),
+    BCV_q75  = quantile(bcv_vals, 0.75, na.rm = TRUE),
+    n_eff    = sum(is.finite(bcv_vals))
+  )
+
+  list(
+    metrics        = data.frame(
+      corstr     = corstr,
+      B          = B,
+      BOOT       = BOOT,
+      BOOT2      = BOOT2,
+      BCV        = BCV,
+      fit_ok_rate = mean(fit_ok_flag)
+    ),
+    coef_summary   = coef_summary %>% mutate(corstr = corstr),
+    pred_stability = pred_stability %>% mutate(corstr = corstr)
+  )
+}
+
+pmse_diagnostics_grid <- function(data, formula,
+                                  family = c("gaussian","binomial"),
+                                  corset = c("independence","exchangeable","ar1","unstructured"),
+                                  B = 25, seed = 20251007, tag = "FINAL") {
+  family <- match.arg(family)
+
+  all_metrics <- list()
+  all_coef    <- list()
+  all_pred    <- list()
+
+  for (cs in corset) {
+    out <- pmse_bootstrap_diagnostics(data, formula, family, cs, B = B, seed = seed)
+    all_metrics[[cs]] <- out$metrics        %>% mutate(model = tag)
+    all_coef[[cs]]    <- out$coef_summary   %>% mutate(model = tag)
+    all_pred[[cs]]    <- out$pred_stability %>% mutate(model = tag)
+  }
+
+  list(
+    metrics        = dplyr::bind_rows(all_metrics) %>% dplyr::select(model, dplyr::everything()),
+    coef_summary   = dplyr::bind_rows(all_coef)    %>% dplyr::select(model, corstr, dplyr::everything()),
+    pred_stability = dplyr::bind_rows(all_pred)    %>% dplyr::select(model, corstr, dplyr::everything())
+  )
+}
+
+# ========= 6) 执行：PMSE + QIC/CIC =========
+message("\n--- 运行 PMSE 侧 ---")
+pmse_out <- pmse_diagnostics_grid(df, form_final, "gaussian", corset, B = B_boot, tag = "FINAL")
+PMSE_metrics        <- pmse_out$metrics
+PMSE_coef_summary   <- pmse_out$coef_summary
+PMSE_pred_stability <- pmse_out$pred_stability
+
+write.csv(PMSE_metrics,        "PMSE_metrics.csv",        row.names = FALSE)
+write.csv(PMSE_coef_summary,   "PMSE_coef_summary.csv",   row.names = FALSE)
+write.csv(PMSE_pred_stability, "PMSE_pred_stability.csv", row.names = FALSE)
+
+message("\n--- 运行 QIC/CIC 侧 ---")
+qic_out <- get_qic_cic_robust(
+  form   = form_final,
+  data   = df,
+  id_var = "id",
+  family = gaussian(),
+  corstrs = corset
+)
+
+QIC_CIC_metrics <- qic_out$metrics %>%
+  mutate(model = "FINAL") %>%
+  dplyr::select(model, dplyr::everything())
+
+QIC_CIC_coef <- qic_out$coef %>%
+  mutate(model = "FINAL") %>%
+  dplyr::select(model, corstr, dplyr::everything())
+
+write.csv(QIC_CIC_metrics, "QIC_CIC_metrics.csv", row.names = FALSE)
+write.csv(QIC_CIC_coef,    "QIC_CIC_coef.csv",    row.names = FALSE)
+
+message("所有计算完成。输出已写入当前工作目录。")
+
+```
+

@@ -1,0 +1,40 @@
+2026-10-26 研究补充包
+
+这是对 2026-10-07 整个项目迁移包的补充，不是替代整个项目的独立包。
+解压时把包内 Practicum 文件夹合并到原 Practicum 项目，保留原始资料。
+补充包包含这轮的报告、JSON 审计结果、残差图和四个诊断/测试脚本。
+它不包含 Python 环境或旧 pilot 原始记录；重算诊断需要原项目的这些文件。
+
+首先阅读：
+research/outputs/mechanism_audit_v01/MECHANISM_RESEARCH_REPORT.md
+
+本轮新增证据：
+- 原19个失败拟合的秩、分离、相关边界、Pearson残差、矩阵条件数与
+  二元成对相关可行界检查；没有把算法未收敛称为无解。
+- FEV1 的300名受试者、1994次观测的预设均值拟合、残差时距、白化、
+  相关结构投影和影响诊断；这些是探索性分析，未进行应用外层验证。
+- 600次已保存pilot的容忍集合审计：主1SE规则581/600次与纯CIC同选。
+- 外层重复次数与Monte Carlo精度的规划表，以及机制导向的补充研究设计。
+
+核心求解器、原始pilot、正式启动脚本均未改动，正式模拟尚未启动。
+没有据此改主容忍度、增加自动计算预算或宣称新结构胜出。
+
+需要复算时，在原项目根目录、准备好原锁定依赖的Python环境后运行：
+
+  python research/tools/deep_failure_audit.py
+  python research/tools/audit_tolerance_precision.py
+  python research/tools/audit_residual_structures.py
+
+这些是小规模诊断，不会启动正式模拟。三个脚本会重写各自同名诊断输出。
+若要保留当前诊断快照，先保留本补充ZIP。
+
+检查全部核心和新增诊断测试：
+
+  python -m pytest research/test_research.py research/tools/test_solver_strategies.py research/tools/test_mechanism_audits.py -q -p no:cacheprovider
+
+在Windows使用重建的 .local-venv 时，把上面的 python 换为
+.\.local-venv\Scripts\python.exe。
+
+下一轮优先验证“持续个体差异＋短期CTAR1”的完整估计与选择流程，
+并增加各阶段成功/失败内部诊断记录。这些扩展尚未实现为正式比较程序，
+不能把目前的样本内残差投影当作它们的正式模拟结果。

@@ -1,0 +1,3206 @@
+{
+  "date": "2026-10-26",
+  "source": "outputs\\pilot_safeguarded_v01",
+  "source_replicates_sha256": "b0ed8fc9d70ffbb102d97b27fe4c754078b33f690e2c0793851e84892ee33aa1",
+  "checks": {
+    "replicates": 600,
+    "sets_nested_0p5_1_2SE": 600,
+    "tolerance_formulas_rechecked": 1800
+  },
+  "pooled_descriptive_only": {
+    "replicates": 600,
+    "candidate_count": {
+      "3": 450,
+      "4": 150
+    },
+    "methods": {
+      "DT_0.5SE_CIC": {
+        "multiplier": 0.5,
+        "size_distribution": {
+          "3": 167,
+          "2": 223,
+          "1": 187,
+          "4": 23
+        },
+        "mean_size": 2.0433333333333334,
+        "singletons": 187,
+        "all_candidates": 152,
+        "changed_from_cv": 203,
+        "same_as_unrestricted_cic": 506,
+        "unrestricted_cic_excluded": 94,
+        "selection_counts": {
+          "IND": 74,
+          "AR1": 219,
+          "EX": 235,
+          "CTAR1": 72
+        },
+        "membership_counts": {
+          "IND": 313,
+          "EX": 407,
+          "AR1": 398,
+          "CTAR1": 108
+        }
+      },
+      "DT_1SE_CIC": {
+        "multiplier": 1.0,
+        "size_distribution": {
+          "3": 322,
+          "2": 151,
+          "1": 43,
+          "4": 84
+        },
+        "mean_size": 2.745,
+        "singletons": 43,
+        "all_candidates": 371,
+        "changed_from_cv": 266,
+        "same_as_unrestricted_cic": 581,
+        "unrestricted_cic_excluded": 19,
+        "selection_counts": {
+          "IND": 64,
+          "AR1": 219,
+          "EX": 241,
+          "CTAR1": 76
+        },
+        "membership_counts": {
+          "IND": 447,
+          "EX": 531,
+          "AR1": 530,
+          "CTAR1": 139
+        }
+      },
+      "DT_2SE_CIC": {
+        "multiplier": 2.0,
+        "size_distribution": {
+          "3": 428,
+          "2": 31,
+          "4": 140,
+          "1": 1
+        },
+        "mean_size": 3.1783333333333332,
+        "singletons": 1,
+        "all_candidates": 560,
+        "changed_from_cv": 277,
+        "same_as_unrestricted_cic": 596,
+        "unrestricted_cic_excluded": 4,
+        "selection_counts": {
+          "IND": 64,
+          "AR1": 221,
+          "EX": 240,
+          "CTAR1": 75
+        },
+        "membership_counts": {
+          "IND": 572,
+          "EX": 594,
+          "AR1": 592,
+          "CTAR1": 149
+        }
+      }
+    },
+    "nonwinner_gap": {
+      "n": 1350,
+      "mean": 0.0028924945996788584,
+      "min": -2.498001805406602e-18,
+      "median": 0.0016728024187841488,
+      "max": 0.030441644237352895
+    },
+    "nonwinner_paired_se": {
+      "n": 1350,
+      "mean": 0.004598265526948774,
+      "min": 0.0,
+      "median": 0.003538152569837541,
+      "max": 0.04205420370389854
+    },
+    "nonwinner_gap_over_se": {
+      "n": 1349,
+      "mean": 0.6808345967137913,
+      "min": -0.6652249620956181,
+      "median": 0.5358218111401751,
+      "max": 3.8789035262428913
+    },
+    "nonwinner_zero_se_count": 1,
+    "main_selected_cv_gap": {
+      "n": 600,
+      "mean": 0.0007516869642550598,
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.024970205506750248
+    }
+  },
+  "pooled_cv_selection_counts": {
+    "EX": 205,
+    "AR1": 213,
+    "IND": 121,
+    "CTAR1": 61
+  },
+  "by_scenario": {
+    "B01_ind": {
+      "replicates": 30,
+      "candidate_count": {
+        "3": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "3": 8,
+            "2": 8,
+            "1": 14
+          },
+          "mean_size": 1.8,
+          "singletons": 14,
+          "all_candidates": 8,
+          "changed_from_cv": 7,
+          "same_as_unrestricted_cic": 16,
+          "unrestricted_cic_excluded": 14,
+          "selection_counts": {
+            "IND": 14,
+            "AR1": 7,
+            "EX": 9
+          },
+          "membership_counts": {
+            "IND": 20,
+            "EX": 16,
+            "AR1": 18
+          },
+          "paired_test_risk_difference": {
+            "mean": 7.966789521390571e-05,
+            "sd": 0.0002961593684949439,
+            "mcse": 5.4071055580388536e-05
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.00035909528826197525,
+            "sd": 0.004083067030353947,
+            "mcse": 0.0007454626387768292
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "3": 17,
+            "2": 9,
+            "1": 4
+          },
+          "mean_size": 2.433333333333333,
+          "singletons": 4,
+          "all_candidates": 17,
+          "changed_from_cv": 16,
+          "same_as_unrestricted_cic": 23,
+          "unrestricted_cic_excluded": 7,
+          "selection_counts": {
+            "IND": 10,
+            "AR1": 9,
+            "EX": 11
+          },
+          "membership_counts": {
+            "IND": 25,
+            "EX": 21,
+            "AR1": 27
+          },
+          "paired_test_risk_difference": {
+            "mean": 7.75365356388937e-05,
+            "sd": 0.0003026461473313708,
+            "mcse": 5.5255373945141235e-05
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0002561086103403686,
+            "sd": 0.005721788406134925,
+            "mcse": 0.0010446508597705432
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "3": 27,
+            "2": 3
+          },
+          "mean_size": 2.9,
+          "singletons": 0,
+          "all_candidates": 27,
+          "changed_from_cv": 19,
+          "same_as_unrestricted_cic": 28,
+          "unrestricted_cic_excluded": 2,
+          "selection_counts": {
+            "IND": 10,
+            "AR1": 9,
+            "EX": 11
+          },
+          "membership_counts": {
+            "IND": 28,
+            "EX": 30,
+            "AR1": 29
+          },
+          "paired_test_risk_difference": {
+            "mean": 7.850676336901933e-05,
+            "sd": 0.00031461246917809235,
+            "mcse": 5.744011541374666e-05
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.00023057993337378388,
+            "sd": 0.005731376999329131,
+            "mcse": 0.0010464014893662788
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 60,
+        "mean": 0.00013726623940639917,
+        "min": -2.498001805406602e-18,
+        "median": 9.565951677627263e-05,
+        "max": 0.0006312032934202374
+      },
+      "nonwinner_paired_se": {
+        "n": 60,
+        "mean": 0.0002485788493718295,
+        "min": 1.7732386808909093e-18,
+        "median": 0.00017834719941747508,
+        "max": 0.0007720399145390753
+      },
+      "nonwinner_gap_over_se": {
+        "n": 60,
+        "mean": 0.7431464269418949,
+        "min": -0.6652249620956181,
+        "median": 0.561949670086489,
+        "max": 2.34786932059199
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 5.844952008932201e-05,
+        "min": 0.0,
+        "median": 6.911013886687633e-06,
+        "max": 0.0003669866295197456
+      },
+      "design": {
+        "name": "B01_ind",
+        "family": "binary",
+        "truth": "IND",
+        "rho": 0,
+        "n": 50,
+        "visits": 5,
+        "irregular": false,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 1
+    },
+    "B02_latent_ex": {
+      "replicates": 30,
+      "candidate_count": {
+        "3": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "3": 7,
+            "1": 9,
+            "2": 14
+          },
+          "mean_size": 1.9333333333333333,
+          "singletons": 9,
+          "all_candidates": 7,
+          "changed_from_cv": 12,
+          "same_as_unrestricted_cic": 23,
+          "unrestricted_cic_excluded": 7,
+          "selection_counts": {
+            "IND": 7,
+            "EX": 20,
+            "AR1": 3
+          },
+          "membership_counts": {
+            "IND": 17,
+            "EX": 27,
+            "AR1": 14
+          },
+          "paired_test_risk_difference": {
+            "mean": -6.088492661675734e-06,
+            "sd": 0.00045021511834715213,
+            "mcse": 8.21976586828644e-05
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.014068754857056753,
+            "sd": 0.04382348910792241,
+            "mcse": 0.008001037844330351
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "3": 23,
+            "2": 5,
+            "1": 2
+          },
+          "mean_size": 2.7,
+          "singletons": 2,
+          "all_candidates": 23,
+          "changed_from_cv": 17,
+          "same_as_unrestricted_cic": 29,
+          "unrestricted_cic_excluded": 1,
+          "selection_counts": {
+            "IND": 7,
+            "EX": 17,
+            "AR1": 6
+          },
+          "membership_counts": {
+            "IND": 24,
+            "EX": 30,
+            "AR1": 27
+          },
+          "paired_test_risk_difference": {
+            "mean": 9.017776687908485e-07,
+            "sd": 0.0005589142761039899,
+            "mcse": 0.0001020433189112753
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.016475238518029407,
+            "sd": 0.04710550612559736,
+            "mcse": 0.008600249429229151
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "3": 30
+          },
+          "mean_size": 3,
+          "singletons": 0,
+          "all_candidates": 30,
+          "changed_from_cv": 17,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "IND": 7,
+            "EX": 16,
+            "AR1": 7
+          },
+          "membership_counts": {
+            "IND": 30,
+            "EX": 30,
+            "AR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": -9.481242517870674e-06,
+            "sd": 0.0005628640758242095,
+            "mcse": 0.00010276445037940592
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.01698739877666582,
+            "sd": 0.04703500715986161,
+            "mcse": 0.008587378137957733
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 60,
+        "mean": 0.0004461758910672828,
+        "min": 2.948104546512953e-07,
+        "median": 0.00036289259866034435,
+        "max": 0.0019016720242315225
+      },
+      "nonwinner_paired_se": {
+        "n": 60,
+        "mean": 0.0008121738353737875,
+        "min": 0.0001482308332763094,
+        "median": 0.0007238628602743062,
+        "max": 0.003095008398792219
+      },
+      "nonwinner_gap_over_se": {
+        "n": 60,
+        "mean": 0.5749933545123098,
+        "min": 0.00033059881098583543,
+        "median": 0.526462545637009,
+        "max": 1.4778706392715244
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.0001701296056175309,
+        "min": 0.0,
+        "median": 0.00012297031349035344,
+        "max": 0.000747168755276216
+      },
+      "design": {
+        "name": "B02_latent_ex",
+        "family": "binary",
+        "truth": "EX",
+        "rho": 0.4,
+        "n": 50,
+        "visits": 5,
+        "irregular": false,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 2
+    },
+    "B03_latent_ar1_null": {
+      "replicates": 30,
+      "candidate_count": {
+        "3": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "2": 14,
+            "3": 12,
+            "1": 4
+          },
+          "mean_size": 2.2666666666666666,
+          "singletons": 4,
+          "all_candidates": 12,
+          "changed_from_cv": 14,
+          "same_as_unrestricted_cic": 23,
+          "unrestricted_cic_excluded": 7,
+          "selection_counts": {
+            "AR1": 14,
+            "IND": 7,
+            "EX": 9
+          },
+          "membership_counts": {
+            "EX": 22,
+            "AR1": 25,
+            "IND": 21
+          },
+          "paired_test_risk_difference": {
+            "mean": 6.172659690270218e-05,
+            "sd": 0.0003439618710244467,
+            "mcse": 6.279855856059067e-05
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0028824861452280866,
+            "sd": 0.007523231094016026,
+            "mcse": 0.001373547791838949
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "3": 24,
+            "2": 5,
+            "1": 1
+          },
+          "mean_size": 2.7666666666666666,
+          "singletons": 1,
+          "all_candidates": 24,
+          "changed_from_cv": 18,
+          "same_as_unrestricted_cic": 28,
+          "unrestricted_cic_excluded": 2,
+          "selection_counts": {
+            "IND": 8,
+            "AR1": 14,
+            "EX": 8
+          },
+          "membership_counts": {
+            "IND": 29,
+            "EX": 27,
+            "AR1": 27
+          },
+          "paired_test_risk_difference": {
+            "mean": 4.039462752031819e-05,
+            "sd": 0.00037489663993013373,
+            "mcse": 6.844644880754208e-05
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.004408969571866924,
+            "sd": 0.009801668636674839,
+            "mcse": 0.0017895316711659059
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "3": 29,
+            "2": 1
+          },
+          "mean_size": 2.966666666666667,
+          "singletons": 0,
+          "all_candidates": 29,
+          "changed_from_cv": 18,
+          "same_as_unrestricted_cic": 29,
+          "unrestricted_cic_excluded": 1,
+          "selection_counts": {
+            "IND": 8,
+            "AR1": 15,
+            "EX": 7
+          },
+          "membership_counts": {
+            "IND": 30,
+            "EX": 29,
+            "AR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": 2.6743166645858592e-05,
+            "sd": 0.0003929325951459108,
+            "mcse": 7.17393486468201e-05
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.00480946882950454,
+            "sd": 0.010273427449539706,
+            "mcse": 0.0018756626523352212
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 60,
+        "mean": 0.00023515419513920406,
+        "min": 2.5990263876166096e-06,
+        "median": 0.00016978034254043532,
+        "max": 0.000757162194728487
+      },
+      "nonwinner_paired_se": {
+        "n": 60,
+        "mean": 0.0005136393873090917,
+        "min": 3.214535464739922e-05,
+        "median": 0.00040271384558857303,
+        "max": 0.0019180446178400053
+      },
+      "nonwinner_gap_over_se": {
+        "n": 60,
+        "mean": 0.5050794976317537,
+        "min": 0.007919067633789249,
+        "median": 0.4066571340383729,
+        "max": 2.0906926764735707
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.00010974642378724366,
+        "min": 0.0,
+        "median": 3.9824932219504475e-05,
+        "max": 0.0005627197332499618
+      },
+      "design": {
+        "name": "B03_latent_ar1_null",
+        "family": "binary",
+        "truth": "AR1",
+        "rho": 0.4,
+        "n": 50,
+        "visits": 5,
+        "irregular": false,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 1
+    },
+    "B04_latent_ctar1": {
+      "replicates": 30,
+      "candidate_count": {
+        "4": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "3": 9,
+            "2": 7,
+            "1": 9,
+            "4": 5
+          },
+          "mean_size": 2.3333333333333335,
+          "singletons": 9,
+          "all_candidates": 5,
+          "changed_from_cv": 13,
+          "same_as_unrestricted_cic": 20,
+          "unrestricted_cic_excluded": 10,
+          "selection_counts": {
+            "CTAR1": 14,
+            "AR1": 10,
+            "EX": 5,
+            "IND": 1
+          },
+          "membership_counts": {
+            "EX": 17,
+            "AR1": 18,
+            "CTAR1": 20,
+            "IND": 15
+          },
+          "paired_test_risk_difference": {
+            "mean": -6.711661917330562e-05,
+            "sd": 0.0004798666593132508,
+            "mcse": 8.761126463350466e-05
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0008987590047630391,
+            "sd": 0.018522304861656746,
+            "mcse": 0.0033816947299056682
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "4": 19,
+            "3": 9,
+            "2": 1,
+            "1": 1
+          },
+          "mean_size": 3.533333333333333,
+          "singletons": 1,
+          "all_candidates": 19,
+          "changed_from_cv": 18,
+          "same_as_unrestricted_cic": 28,
+          "unrestricted_cic_excluded": 2,
+          "selection_counts": {
+            "CTAR1": 17,
+            "AR1": 8,
+            "EX": 1,
+            "IND": 4
+          },
+          "membership_counts": {
+            "IND": 25,
+            "EX": 24,
+            "AR1": 28,
+            "CTAR1": 29
+          },
+          "paired_test_risk_difference": {
+            "mean": 5.384262640475054e-06,
+            "sd": 0.0006727793598333002,
+            "mcse": 0.00012283214386819453
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.00601343881691704,
+            "sd": 0.023977330511827738,
+            "mcse": 0.004377641596694981
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "4": 30
+          },
+          "mean_size": 4,
+          "singletons": 0,
+          "all_candidates": 30,
+          "changed_from_cv": 20,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "CTAR1": 17,
+            "AR1": 7,
+            "EX": 2,
+            "IND": 4
+          },
+          "membership_counts": {
+            "IND": 30,
+            "EX": 30,
+            "AR1": 30,
+            "CTAR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": -1.6177207700428706e-05,
+            "sd": 0.0006957807607379568,
+            "mcse": 0.0001270316059114279
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.005390327814681828,
+            "sd": 0.024258993622533368,
+            "mcse": 0.00442906600981183
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 90,
+        "mean": 0.000624906588038618,
+        "min": 2.2444347787491244e-05,
+        "median": 0.00048252700886665747,
+        "max": 0.00276190884030435
+      },
+      "nonwinner_paired_se": {
+        "n": 90,
+        "mean": 0.0010154185551124926,
+        "min": 8.776199061614885e-05,
+        "median": 0.0009063725361524072,
+        "max": 0.002030488785687734
+      },
+      "nonwinner_gap_over_se": {
+        "n": 90,
+        "mean": 0.5905312688854064,
+        "min": 0.027567936371046788,
+        "median": 0.5537834185309289,
+        "max": 1.4655692785142573
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.0003028866540624602,
+        "min": 0.0,
+        "median": 7.517462280998629e-05,
+        "max": 0.0017159927265059135
+      },
+      "design": {
+        "name": "B04_latent_ctar1",
+        "family": "binary",
+        "truth": "CTAR1",
+        "rho": 0.4,
+        "n": 50,
+        "visits": 5,
+        "irregular": true,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 2
+    },
+    "G01_ind": {
+      "replicates": 30,
+      "candidate_count": {
+        "3": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "1": 13,
+            "2": 9,
+            "3": 8
+          },
+          "mean_size": 1.8333333333333333,
+          "singletons": 13,
+          "all_candidates": 8,
+          "changed_from_cv": 7,
+          "same_as_unrestricted_cic": 20,
+          "unrestricted_cic_excluded": 10,
+          "selection_counts": {
+            "AR1": 7,
+            "IND": 9,
+            "EX": 14
+          },
+          "membership_counts": {
+            "AR1": 18,
+            "IND": 19,
+            "EX": 18
+          },
+          "paired_test_risk_difference": {
+            "mean": 4.0027029277226824e-05,
+            "sd": 0.0008573995249604577,
+            "mcse": 0.0001565390202050188
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -7.357876545740466e-05,
+            "sd": 0.00028334900031125136,
+            "mcse": 5.173221303900357e-05
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "2": 8,
+            "3": 19,
+            "1": 3
+          },
+          "mean_size": 2.533333333333333,
+          "singletons": 3,
+          "all_candidates": 19,
+          "changed_from_cv": 15,
+          "same_as_unrestricted_cic": 29,
+          "unrestricted_cic_excluded": 1,
+          "selection_counts": {
+            "IND": 10,
+            "AR1": 4,
+            "EX": 16
+          },
+          "membership_counts": {
+            "IND": 25,
+            "AR1": 25,
+            "EX": 26
+          },
+          "paired_test_risk_difference": {
+            "mean": 2.219382206899804e-05,
+            "sd": 0.0008790874248796179,
+            "mcse": 0.00016049867087523164
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -7.381814486297642e-05,
+            "sd": 0.0002953081997781155,
+            "mcse": 5.391565414490531e-05
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "3": 29,
+            "2": 1
+          },
+          "mean_size": 2.966666666666667,
+          "singletons": 0,
+          "all_candidates": 29,
+          "changed_from_cv": 16,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "IND": 10,
+            "AR1": 3,
+            "EX": 17
+          },
+          "membership_counts": {
+            "IND": 29,
+            "EX": 30,
+            "AR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": 2.2208866452588793e-05,
+            "sd": 0.0008790870358273275,
+            "mcse": 0.00016049859984432647
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -7.380409435804586e-05,
+            "sd": 0.0002953118430962704,
+            "mcse": 5.391631932075119e-05
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 60,
+        "mean": 0.00045663747596221525,
+        "min": 0.0,
+        "median": 0.0002662130690808005,
+        "max": 0.0026312497625826585
+      },
+      "nonwinner_paired_se": {
+        "n": 60,
+        "mean": 0.0007756913854183588,
+        "min": 0.0,
+        "median": 0.00047344359143910693,
+        "max": 0.005243559957705747
+      },
+      "nonwinner_gap_over_se": {
+        "n": 59,
+        "mean": 0.7189727935638549,
+        "min": 0.011140662805691186,
+        "median": 0.6149096446007689,
+        "max": 2.16156891366651
+      },
+      "nonwinner_zero_se_count": 1,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.0002353282608669121,
+        "min": 0.0,
+        "median": 1.0063655184226056e-06,
+        "max": 0.0014116743725657893
+      },
+      "design": {
+        "name": "G01_ind",
+        "family": "gaussian",
+        "truth": "IND",
+        "rho": 0,
+        "n": 50,
+        "visits": 5,
+        "irregular": false,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 3
+    },
+    "G02_ex": {
+      "replicates": 30,
+      "candidate_count": {
+        "3": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "2": 11,
+            "3": 11,
+            "1": 8
+          },
+          "mean_size": 2.1,
+          "singletons": 8,
+          "all_candidates": 11,
+          "changed_from_cv": 16,
+          "same_as_unrestricted_cic": 29,
+          "unrestricted_cic_excluded": 1,
+          "selection_counts": {
+            "EX": 26,
+            "AR1": 3,
+            "IND": 1
+          },
+          "membership_counts": {
+            "EX": 28,
+            "AR1": 18,
+            "IND": 17
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0006147096828088561,
+            "sd": 0.0046706549540829955,
+            "mcse": 0.0008527410255581709
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0013044028250997482,
+            "sd": 0.005984848398936931,
+            "mcse": 0.0010926788237821449
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "3": 19,
+            "2": 11
+          },
+          "mean_size": 2.6333333333333333,
+          "singletons": 0,
+          "all_candidates": 19,
+          "changed_from_cv": 17,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "EX": 25,
+            "AR1": 4,
+            "IND": 1
+          },
+          "membership_counts": {
+            "IND": 22,
+            "EX": 30,
+            "AR1": 27
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0007144403872637446,
+            "sd": 0.004688983395402404,
+            "mcse": 0.0008560873258096874
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0014327795100144518,
+            "sd": 0.005997196771798757,
+            "mcse": 0.0010949333179037803
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "3": 29,
+            "2": 1
+          },
+          "mean_size": 2.966666666666667,
+          "singletons": 0,
+          "all_candidates": 29,
+          "changed_from_cv": 17,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "EX": 25,
+            "AR1": 4,
+            "IND": 1
+          },
+          "membership_counts": {
+            "IND": 29,
+            "EX": 30,
+            "AR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0007144403872637446,
+            "sd": 0.004688983395402404,
+            "mcse": 0.0008560873258096874
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0014327795100144518,
+            "sd": 0.005997196771798757,
+            "mcse": 0.0010949333179037803
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 60,
+        "mean": 0.0032994142820109416,
+        "min": 0.00017719202350883535,
+        "median": 0.002381117527107745,
+        "max": 0.012369347117388659
+      },
+      "nonwinner_paired_se": {
+        "n": 60,
+        "mean": 0.005897089688802419,
+        "min": 0.0012346828645628254,
+        "median": 0.005207528126122346,
+        "max": 0.020853481444887464
+      },
+      "nonwinner_gap_over_se": {
+        "n": 60,
+        "mean": 0.6077026752470577,
+        "min": 0.021344163913311277,
+        "median": 0.45626136723039934,
+        "max": 2.095609341937135
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.0005726682646961715,
+        "min": 0.0,
+        "median": 0.00034535244737902927,
+        "max": 0.0031777077875300556
+      },
+      "design": {
+        "name": "G02_ex",
+        "family": "gaussian",
+        "truth": "EX",
+        "rho": 0.4,
+        "n": 50,
+        "visits": 5,
+        "irregular": false,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 85
+    },
+    "G03_ar1": {
+      "replicates": 30,
+      "candidate_count": {
+        "3": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "3": 10,
+            "1": 9,
+            "2": 11
+          },
+          "mean_size": 2.033333333333333,
+          "singletons": 9,
+          "all_candidates": 10,
+          "changed_from_cv": 7,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "AR1": 27,
+            "EX": 3
+          },
+          "membership_counts": {
+            "IND": 13,
+            "EX": 19,
+            "AR1": 29
+          },
+          "paired_test_risk_difference": {
+            "mean": 6.187445911450447e-05,
+            "sd": 0.0014590350563100398,
+            "mcse": 0.0002663821375106097
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0008403221398456293,
+            "sd": 0.006411050875061681,
+            "mcse": 0.0011704923938615057
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "3": 20,
+            "2": 7,
+            "1": 3
+          },
+          "mean_size": 2.566666666666667,
+          "singletons": 3,
+          "all_candidates": 20,
+          "changed_from_cv": 7,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "AR1": 27,
+            "EX": 3
+          },
+          "membership_counts": {
+            "IND": 21,
+            "EX": 26,
+            "AR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": 6.187445911450447e-05,
+            "sd": 0.0014590350563100398,
+            "mcse": 0.0002663821375106097
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0008403221398456293,
+            "sd": 0.006411050875061681,
+            "mcse": 0.0011704923938615057
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "3": 28,
+            "1": 1,
+            "2": 1
+          },
+          "mean_size": 2.9,
+          "singletons": 1,
+          "all_candidates": 28,
+          "changed_from_cv": 7,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "AR1": 27,
+            "EX": 3
+          },
+          "membership_counts": {
+            "IND": 28,
+            "EX": 29,
+            "AR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": 6.187445911450447e-05,
+            "sd": 0.0014590350563100398,
+            "mcse": 0.0002663821375106097
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0008403221398456293,
+            "sd": 0.006411050875061681,
+            "mcse": 0.0011704923938615057
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 60,
+        "mean": 0.003004664516656588,
+        "min": 5.029930965712304e-05,
+        "median": 0.002589428407482461,
+        "max": 0.015045743598491066
+      },
+      "nonwinner_paired_se": {
+        "n": 60,
+        "mean": 0.005380266007543866,
+        "min": 0.000681979820547267,
+        "median": 0.004562164344897682,
+        "max": 0.01321938738862079
+      },
+      "nonwinner_gap_over_se": {
+        "n": 60,
+        "mean": 0.6706451986692011,
+        "min": 0.009078667833394291,
+        "median": 0.48762468361719,
+        "max": 2.595607617273079
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.00025137021489772846,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0034958897913223486
+      },
+      "design": {
+        "name": "G03_ar1",
+        "family": "gaussian",
+        "truth": "AR1",
+        "rho": 0.4,
+        "n": 50,
+        "visits": 5,
+        "irregular": false,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 9
+    },
+    "G04_ex_weak": {
+      "replicates": 30,
+      "candidate_count": {
+        "3": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "2": 17,
+            "1": 10,
+            "3": 3
+          },
+          "mean_size": 1.7666666666666666,
+          "singletons": 10,
+          "all_candidates": 3,
+          "changed_from_cv": 9,
+          "same_as_unrestricted_cic": 28,
+          "unrestricted_cic_excluded": 2,
+          "selection_counts": {
+            "EX": 19,
+            "IND": 5,
+            "AR1": 6
+          },
+          "membership_counts": {
+            "EX": 22,
+            "AR1": 17,
+            "IND": 14
+          },
+          "paired_test_risk_difference": {
+            "mean": -6.661428407444732e-05,
+            "sd": 0.0003767891504081419,
+            "mcse": 6.879197236724872e-05
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.00016286870694158826,
+            "sd": 0.0005381412367291995,
+            "mcse": 9.82506981601034e-05
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "3": 18,
+            "2": 7,
+            "1": 5
+          },
+          "mean_size": 2.433333333333333,
+          "singletons": 5,
+          "all_candidates": 18,
+          "changed_from_cv": 10,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "EX": 20,
+            "IND": 3,
+            "AR1": 7
+          },
+          "membership_counts": {
+            "IND": 22,
+            "EX": 28,
+            "AR1": 23
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.00017450055852633224,
+            "sd": 0.0005617080344824596,
+            "mcse": 0.00010255338707264427
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0001401995324286967,
+            "sd": 0.0005596217959215856,
+            "mcse": 0.00010217249376593501
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "3": 25,
+            "2": 5
+          },
+          "mean_size": 2.8333333333333335,
+          "singletons": 0,
+          "all_candidates": 25,
+          "changed_from_cv": 10,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "EX": 20,
+            "IND": 3,
+            "AR1": 7
+          },
+          "membership_counts": {
+            "IND": 28,
+            "EX": 29,
+            "AR1": 28
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.00017450055852633224,
+            "sd": 0.0005617080344824596,
+            "mcse": 0.00010255338707264427
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0001401995324286967,
+            "sd": 0.0005596217959215856,
+            "mcse": 0.00010217249376593501
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 60,
+        "mean": 0.0010584512124133295,
+        "min": 4.531940047059479e-06,
+        "median": 0.0007272156962610163,
+        "max": 0.0033277382420622316
+      },
+      "nonwinner_paired_se": {
+        "n": 60,
+        "mean": 0.0014025675735953333,
+        "min": 3.4896278709347565e-05,
+        "median": 0.0011842649460595805,
+        "max": 0.00381997331117002
+      },
+      "nonwinner_gap_over_se": {
+        "n": 60,
+        "mean": 0.7518141354675894,
+        "min": 0.005327279967554065,
+        "median": 0.6329645714412782,
+        "max": 2.5791733945585857
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.0001867360576374143,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0020210452193785123
+      },
+      "design": {
+        "name": "G04_ex_weak",
+        "family": "gaussian",
+        "truth": "EX",
+        "rho": 0.1,
+        "n": 50,
+        "visits": 5,
+        "irregular": false,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 2
+    },
+    "G05_ex_strong": {
+      "replicates": 30,
+      "candidate_count": {
+        "3": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "1": 10,
+            "2": 14,
+            "3": 6
+          },
+          "mean_size": 1.8666666666666667,
+          "singletons": 10,
+          "all_candidates": 6,
+          "changed_from_cv": 8,
+          "same_as_unrestricted_cic": 25,
+          "unrestricted_cic_excluded": 5,
+          "selection_counts": {
+            "AR1": 9,
+            "EX": 20,
+            "IND": 1
+          },
+          "membership_counts": {
+            "AR1": 19,
+            "EX": 22,
+            "IND": 15
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.004300085067408155,
+            "sd": 0.012590189251369495,
+            "mcse": 0.0022986435520780508
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0003134475969181367,
+            "sd": 0.006885297859707863,
+            "mcse": 0.0012570776509680125
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "2": 12,
+            "3": 16,
+            "1": 2
+          },
+          "mean_size": 2.466666666666667,
+          "singletons": 2,
+          "all_candidates": 16,
+          "changed_from_cv": 11,
+          "same_as_unrestricted_cic": 29,
+          "unrestricted_cic_excluded": 1,
+          "selection_counts": {
+            "AR1": 6,
+            "EX": 24
+          },
+          "membership_counts": {
+            "EX": 29,
+            "AR1": 26,
+            "IND": 19
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.005335283784029832,
+            "sd": 0.013268023515445447,
+            "mcse": 0.0024223985909728215
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0007881415779654967,
+            "sd": 0.007325947590793169,
+            "mcse": 0.0013375289168593481
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "3": 26,
+            "2": 4
+          },
+          "mean_size": 2.8666666666666667,
+          "singletons": 0,
+          "all_candidates": 26,
+          "changed_from_cv": 12,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "AR1": 5,
+            "EX": 25
+          },
+          "membership_counts": {
+            "IND": 27,
+            "EX": 30,
+            "AR1": 29
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.005588561985769728,
+            "sd": 0.013235147426370593,
+            "mcse": 0.0024163962657765396
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0008183971151535724,
+            "sd": 0.007324454533134477,
+            "mcse": 0.0013372563230729076
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 60,
+        "mean": 0.0073774240666387315,
+        "min": 0.0002426533300118644,
+        "median": 0.004529102508074244,
+        "max": 0.027508770393311805
+      },
+      "nonwinner_paired_se": {
+        "n": 60,
+        "mean": 0.010993984394504035,
+        "min": 0.0018901387795361413,
+        "median": 0.008238813216049847,
+        "max": 0.04205420370389854
+      },
+      "nonwinner_gap_over_se": {
+        "n": 60,
+        "mean": 0.7620255745280748,
+        "min": 0.040911639051963496,
+        "median": 0.5622657891640328,
+        "max": 2.2635535795566186
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.0026704765394236552,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.024970205506750248
+      },
+      "design": {
+        "name": "G05_ex_strong",
+        "family": "gaussian",
+        "truth": "EX",
+        "rho": 0.7,
+        "n": 50,
+        "visits": 5,
+        "irregular": false,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 677
+    },
+    "G06_small_null": {
+      "replicates": 30,
+      "candidate_count": {
+        "3": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "1": 10,
+            "2": 10,
+            "3": 10
+          },
+          "mean_size": 2,
+          "singletons": 10,
+          "all_candidates": 10,
+          "changed_from_cv": 8,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "EX": 21,
+            "IND": 2,
+            "AR1": 7
+          },
+          "membership_counts": {
+            "EX": 27,
+            "IND": 15,
+            "AR1": 18
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0026350921661536593,
+            "sd": 0.007028136480583331,
+            "mcse": 0.001283156295880153
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.00031307181286601235,
+            "sd": 0.0016798177033117124,
+            "mcse": 0.00030669134953344846
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "1": 2,
+            "2": 12,
+            "3": 16
+          },
+          "mean_size": 2.466666666666667,
+          "singletons": 2,
+          "all_candidates": 16,
+          "changed_from_cv": 8,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "EX": 21,
+            "IND": 2,
+            "AR1": 7
+          },
+          "membership_counts": {
+            "EX": 30,
+            "IND": 19,
+            "AR1": 25
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0026350921661536593,
+            "sd": 0.007028136480583331,
+            "mcse": 0.001283156295880153
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.00031307181286601235,
+            "sd": 0.0016798177033117124,
+            "mcse": 0.00030669134953344846
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "2": 3,
+            "3": 27
+          },
+          "mean_size": 2.9,
+          "singletons": 0,
+          "all_candidates": 27,
+          "changed_from_cv": 8,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "EX": 21,
+            "IND": 2,
+            "AR1": 7
+          },
+          "membership_counts": {
+            "EX": 30,
+            "AR1": 30,
+            "IND": 27
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0026350921661536593,
+            "sd": 0.007028136480583331,
+            "mcse": 0.001283156295880153
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.00031307181286601235,
+            "sd": 0.0016798177033117124,
+            "mcse": 0.00030669134953344846
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 60,
+        "mean": 0.006498937736358444,
+        "min": 3.956561297379368e-05,
+        "median": 0.004955170485373903,
+        "max": 0.025035079761329904
+      },
+      "nonwinner_paired_se": {
+        "n": 60,
+        "mean": 0.009797264861465958,
+        "min": 0.0018639317710151453,
+        "median": 0.008522515850254916,
+        "max": 0.02771404902728159
+      },
+      "nonwinner_gap_over_se": {
+        "n": 60,
+        "mean": 0.7313369040408785,
+        "min": 0.005648975230457079,
+        "median": 0.5100133877202545,
+        "max": 2.6321813003192216
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.0009270563978587699,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.008144477999211803
+      },
+      "design": {
+        "name": "G06_small_null",
+        "family": "gaussian",
+        "truth": "EX",
+        "rho": 0.4,
+        "n": 30,
+        "visits": 5,
+        "irregular": false,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 190
+    },
+    "G07_large": {
+      "replicates": 30,
+      "candidate_count": {
+        "3": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "3": 10,
+            "2": 14,
+            "1": 6
+          },
+          "mean_size": 2.1333333333333333,
+          "singletons": 6,
+          "all_candidates": 10,
+          "changed_from_cv": 13,
+          "same_as_unrestricted_cic": 28,
+          "unrestricted_cic_excluded": 2,
+          "selection_counts": {
+            "EX": 27,
+            "AR1": 2,
+            "IND": 1
+          },
+          "membership_counts": {
+            "IND": 13,
+            "EX": 28,
+            "AR1": 23
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0006023530646779666,
+            "sd": 0.0018837977248331434,
+            "mcse": 0.0003439328358893408
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0007771180435246921,
+            "sd": 0.003071606574652595,
+            "mcse": 0.0005607960695728008
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "3": 16,
+            "2": 14
+          },
+          "mean_size": 2.533333333333333,
+          "singletons": 0,
+          "all_candidates": 16,
+          "changed_from_cv": 15,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "EX": 29,
+            "AR1": 1
+          },
+          "membership_counts": {
+            "IND": 18,
+            "EX": 30,
+            "AR1": 28
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0005957102231987458,
+            "sd": 0.0018890118434700346,
+            "mcse": 0.00034488479935431863
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0007051298774201632,
+            "sd": 0.003113287992104037,
+            "mcse": 0.0005684060204284489
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "3": 27,
+            "2": 3
+          },
+          "mean_size": 2.9,
+          "singletons": 0,
+          "all_candidates": 27,
+          "changed_from_cv": 15,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "EX": 29,
+            "AR1": 1
+          },
+          "membership_counts": {
+            "IND": 27,
+            "EX": 30,
+            "AR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0005957102231987458,
+            "sd": 0.0018890118434700346,
+            "mcse": 0.00034488479935431863
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0007051298774201632,
+            "sd": 0.003113287992104037,
+            "mcse": 0.0005684060204284489
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 60,
+        "mean": 0.0010769423006318068,
+        "min": 4.416717969578876e-05,
+        "median": 0.0009230102417661179,
+        "max": 0.0032871679105738625
+      },
+      "nonwinner_paired_se": {
+        "n": 60,
+        "mean": 0.002159699698898151,
+        "min": 0.00042219694057966375,
+        "median": 0.0017976293898512056,
+        "max": 0.006283372323345527
+      },
+      "nonwinner_gap_over_se": {
+        "n": 60,
+        "mean": 0.6557638362588488,
+        "min": 0.01889124768688269,
+        "median": 0.4568192346687582,
+        "max": 2.379800727707028
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.0003089935136517365,
+        "min": 0.0,
+        "median": 4.474808445817935e-05,
+        "max": 0.0019180992553456278
+      },
+      "design": {
+        "name": "G07_large",
+        "family": "gaussian",
+        "truth": "EX",
+        "rho": 0.4,
+        "n": 150,
+        "visits": 5,
+        "irregular": false,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 14
+    },
+    "G08_long_ar1": {
+      "replicates": 30,
+      "candidate_count": {
+        "3": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "2": 13,
+            "1": 11,
+            "3": 6
+          },
+          "mean_size": 1.8333333333333333,
+          "singletons": 11,
+          "all_candidates": 6,
+          "changed_from_cv": 4,
+          "same_as_unrestricted_cic": 28,
+          "unrestricted_cic_excluded": 2,
+          "selection_counts": {
+            "EX": 2,
+            "AR1": 26,
+            "IND": 2
+          },
+          "membership_counts": {
+            "IND": 14,
+            "EX": 14,
+            "AR1": 27
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.00028071156430892565,
+            "sd": 0.0015520313378465512,
+            "mcse": 0.00028336085789782583
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -7.039327345800009e-05,
+            "sd": 0.0004032229953926982,
+            "mcse": 7.361811009379415e-05
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "3": 20,
+            "2": 5,
+            "1": 5
+          },
+          "mean_size": 2.5,
+          "singletons": 5,
+          "all_candidates": 20,
+          "changed_from_cv": 6,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "AR1": 28,
+            "IND": 1,
+            "EX": 1
+          },
+          "membership_counts": {
+            "IND": 22,
+            "EX": 23,
+            "AR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0009340016065708149,
+            "sd": 0.0028653911663725517,
+            "mcse": 0.0005231464592994283
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0004308562530869928,
+            "sd": 0.0014334156098015475,
+            "mcse": 0.00026170468792277693
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "3": 29,
+            "2": 1
+          },
+          "mean_size": 2.966666666666667,
+          "singletons": 0,
+          "all_candidates": 29,
+          "changed_from_cv": 6,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "AR1": 28,
+            "IND": 1,
+            "EX": 1
+          },
+          "membership_counts": {
+            "IND": 30,
+            "EX": 29,
+            "AR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0009340016065708149,
+            "sd": 0.0028653911663725517,
+            "mcse": 0.0005231464592994283
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0004308562530869928,
+            "sd": 0.0014334156098015475,
+            "mcse": 0.00026170468792277693
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 60,
+        "mean": 0.0021970893368383326,
+        "min": 0.0001904009557703762,
+        "median": 0.0019494782934112837,
+        "max": 0.006153626054761508
+      },
+      "nonwinner_paired_se": {
+        "n": 60,
+        "mean": 0.003309286614626765,
+        "min": 0.0011063118322124975,
+        "median": 0.002989735694417717,
+        "max": 0.008141374818355956
+      },
+      "nonwinner_gap_over_se": {
+        "n": 60,
+        "mean": 0.7505472126953946,
+        "min": 0.08471206156568821,
+        "median": 0.5846396053188837,
+        "max": 2.7933990178643704
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.00036758626151417467,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0044664423006385645
+      },
+      "design": {
+        "name": "G08_long_ar1",
+        "family": "gaussian",
+        "truth": "AR1",
+        "rho": 0.4,
+        "n": 50,
+        "visits": 10,
+        "irregular": false,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 32
+    },
+    "G09_irregular_ar1": {
+      "replicates": 30,
+      "candidate_count": {
+        "4": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "3": 5,
+            "2": 10,
+            "1": 9,
+            "4": 6
+          },
+          "mean_size": 2.2666666666666666,
+          "singletons": 9,
+          "all_candidates": 6,
+          "changed_from_cv": 12,
+          "same_as_unrestricted_cic": 24,
+          "unrestricted_cic_excluded": 6,
+          "selection_counts": {
+            "AR1": 17,
+            "EX": 4,
+            "CTAR1": 8,
+            "IND": 1
+          },
+          "membership_counts": {
+            "EX": 15,
+            "AR1": 21,
+            "CTAR1": 20,
+            "IND": 12
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0004483721221777574,
+            "sd": 0.0032181610315668917,
+            "mcse": 0.0005875531302244272
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0006330195876958251,
+            "sd": 0.0052876733672235126,
+            "mcse": 0.0009653926599825386
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "4": 18,
+            "3": 4,
+            "1": 3,
+            "2": 5
+          },
+          "mean_size": 3.2333333333333334,
+          "singletons": 3,
+          "all_candidates": 18,
+          "changed_from_cv": 15,
+          "same_as_unrestricted_cic": 28,
+          "unrestricted_cic_excluded": 2,
+          "selection_counts": {
+            "AR1": 17,
+            "EX": 5,
+            "CTAR1": 8
+          },
+          "membership_counts": {
+            "IND": 22,
+            "EX": 22,
+            "AR1": 25,
+            "CTAR1": 28
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0007092188114427615,
+            "sd": 0.003302632718279947,
+            "mcse": 0.0006029754796521771
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.00037702577537185224,
+            "sd": 0.005763640291872862,
+            "mcse": 0.0010522919337348088
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "4": 25,
+            "3": 4,
+            "2": 1
+          },
+          "mean_size": 3.8,
+          "singletons": 0,
+          "all_candidates": 25,
+          "changed_from_cv": 16,
+          "same_as_unrestricted_cic": 29,
+          "unrestricted_cic_excluded": 1,
+          "selection_counts": {
+            "AR1": 18,
+            "CTAR1": 8,
+            "EX": 4
+          },
+          "membership_counts": {
+            "IND": 26,
+            "EX": 29,
+            "AR1": 29,
+            "CTAR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0007089953103453395,
+            "sd": 0.003302682595195374,
+            "mcse": 0.0006029845858894032
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0005091458411508571,
+            "sd": 0.005800013799163781,
+            "mcse": 0.0010589327972144137
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 90,
+        "mean": 0.004382571231808276,
+        "min": 3.7232877006859733e-06,
+        "median": 0.0029754134135581956,
+        "max": 0.02518485449621476
+      },
+      "nonwinner_paired_se": {
+        "n": 90,
+        "mean": 0.005792484301741556,
+        "min": 0.0009779859363889143,
+        "median": 0.005577507335808595,
+        "max": 0.014572622203016621
+      },
+      "nonwinner_gap_over_se": {
+        "n": 90,
+        "mean": 0.7842976037026919,
+        "min": 0.0011189071777059315,
+        "median": 0.6059584251863871,
+        "max": 2.640969122896659
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.0010750858082117,
+        "min": 0.0,
+        "median": 0.0002084437614569562,
+        "max": 0.0059448463381529745
+      },
+      "design": {
+        "name": "G09_irregular_ar1",
+        "family": "gaussian",
+        "truth": "AR1",
+        "rho": 0.4,
+        "n": 50,
+        "visits": 5,
+        "irregular": true,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 42
+    },
+    "G10_irregular_ctar1": {
+      "replicates": 30,
+      "candidate_count": {
+        "4": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "2": 8,
+            "1": 12,
+            "3": 7,
+            "4": 3
+          },
+          "mean_size": 2.033333333333333,
+          "singletons": 12,
+          "all_candidates": 3,
+          "changed_from_cv": 8,
+          "same_as_unrestricted_cic": 27,
+          "unrestricted_cic_excluded": 3,
+          "selection_counts": {
+            "CTAR1": 26,
+            "IND": 1,
+            "AR1": 1,
+            "EX": 2
+          },
+          "membership_counts": {
+            "IND": 12,
+            "CTAR1": 27,
+            "AR1": 13,
+            "EX": 9
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0005292418926734043,
+            "sd": 0.004559990126879797,
+            "mcse": 0.0008325364848309698
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0013842212670771654,
+            "sd": 0.0062142241399808,
+            "mcse": 0.0011345569129535419
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "2": 8,
+            "3": 8,
+            "4": 11,
+            "1": 3
+          },
+          "mean_size": 2.9,
+          "singletons": 3,
+          "all_candidates": 11,
+          "changed_from_cv": 9,
+          "same_as_unrestricted_cic": 29,
+          "unrestricted_cic_excluded": 1,
+          "selection_counts": {
+            "CTAR1": 26,
+            "AR1": 3,
+            "EX": 1
+          },
+          "membership_counts": {
+            "IND": 19,
+            "CTAR1": 29,
+            "EX": 20,
+            "AR1": 19
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0004902479072705763,
+            "sd": 0.004606180542047993,
+            "mcse": 0.0008409696622736863
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0011679852595860743,
+            "sd": 0.0071539753951481416,
+            "mcse": 0.0013061312332531905
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "4": 26,
+            "2": 1,
+            "3": 3
+          },
+          "mean_size": 3.8333333333333335,
+          "singletons": 0,
+          "all_candidates": 26,
+          "changed_from_cv": 10,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "CTAR1": 25,
+            "AR1": 4,
+            "EX": 1
+          },
+          "membership_counts": {
+            "IND": 28,
+            "EX": 29,
+            "AR1": 28,
+            "CTAR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0005392142481141541,
+            "sd": 0.004608596685321635,
+            "mcse": 0.0008414107876647324
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0012208773206069594,
+            "sd": 0.007150907373877365,
+            "mcse": 0.0013055710917675538
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 90,
+        "mean": 0.005199143793972899,
+        "min": 0.0001338856293765506,
+        "median": 0.004207311294083582,
+        "max": 0.030441644237352895
+      },
+      "nonwinner_paired_se": {
+        "n": 90,
+        "mean": 0.006155761690433245,
+        "min": 0.002052742294081427,
+        "median": 0.005822716101388568,
+        "max": 0.013249474588234875
+      },
+      "nonwinner_gap_over_se": {
+        "n": 90,
+        "mean": 0.8608634715640312,
+        "min": 0.031439924462839365,
+        "median": 0.7174154811469791,
+        "max": 3.4680542931952894
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.0006685986924425181,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0060403921797329285
+      },
+      "design": {
+        "name": "G10_irregular_ctar1",
+        "family": "gaussian",
+        "truth": "CTAR1",
+        "rho": 0.4,
+        "n": 50,
+        "visits": 5,
+        "irregular": true,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 82
+    },
+    "G11_unbalanced_ctar1": {
+      "replicates": 30,
+      "candidate_count": {
+        "4": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "2": 12,
+            "3": 8,
+            "1": 6,
+            "4": 4
+          },
+          "mean_size": 2.3333333333333335,
+          "singletons": 6,
+          "all_candidates": 4,
+          "changed_from_cv": 14,
+          "same_as_unrestricted_cic": 23,
+          "unrestricted_cic_excluded": 7,
+          "selection_counts": {
+            "IND": 3,
+            "AR1": 8,
+            "CTAR1": 15,
+            "EX": 4
+          },
+          "membership_counts": {
+            "IND": 18,
+            "EX": 16,
+            "AR1": 15,
+            "CTAR1": 21
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.001161478145786828,
+            "sd": 0.0067401163937824676,
+            "mcse": 0.0012305712630283434
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.00030964208461096136,
+            "sd": 0.007041394395703067,
+            "mcse": 0.0012855768489390092
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "4": 20,
+            "3": 4,
+            "2": 6
+          },
+          "mean_size": 3.466666666666667,
+          "singletons": 0,
+          "all_candidates": 20,
+          "changed_from_cv": 18,
+          "same_as_unrestricted_cic": 29,
+          "unrestricted_cic_excluded": 1,
+          "selection_counts": {
+            "IND": 1,
+            "CTAR1": 18,
+            "AR1": 6,
+            "EX": 5
+          },
+          "membership_counts": {
+            "IND": 26,
+            "EX": 25,
+            "AR1": 25,
+            "CTAR1": 28
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0008291158335842412,
+            "sd": 0.00727078559273399,
+            "mcse": 0.0013274577599746587
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.000853108320611182,
+            "sd": 0.00881444154493619,
+            "mcse": 0.0016092894886574124
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "4": 30
+          },
+          "mean_size": 4,
+          "singletons": 0,
+          "all_candidates": 30,
+          "changed_from_cv": 19,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "IND": 1,
+            "CTAR1": 19,
+            "AR1": 6,
+            "EX": 4
+          },
+          "membership_counts": {
+            "IND": 30,
+            "EX": 30,
+            "AR1": 30,
+            "CTAR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0009156055864833146,
+            "sd": 0.0072760134613808,
+            "mcse": 0.0013284122338365026
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0009245315868145627,
+            "sd": 0.00881597144281196,
+            "mcse": 0.0016095688085164918
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 90,
+        "mean": 0.00448778951994721,
+        "min": 0.00020387352863930286,
+        "median": 0.0032315251687218254,
+        "max": 0.014826548308173919
+      },
+      "nonwinner_paired_se": {
+        "n": 90,
+        "mean": 0.007573579940501744,
+        "min": 0.001960637457304946,
+        "median": 0.0067995183435563215,
+        "max": 0.02278676136432282
+      },
+      "nonwinner_gap_over_se": {
+        "n": 90,
+        "mean": 0.6231319715866065,
+        "min": 0.03194886782595343,
+        "median": 0.5269464271476847,
+        "max": 1.7038988087460218
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.0021850179343694746,
+        "min": 0.0,
+        "median": 0.00071696562122509,
+        "max": 0.013585181612644947
+      },
+      "design": {
+        "name": "G11_unbalanced_ctar1",
+        "family": "gaussian",
+        "truth": "CTAR1",
+        "rho": 0.4,
+        "n": 50,
+        "visits": 5,
+        "irregular": true,
+        "unbalanced": true,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 204
+    },
+    "G12_outside": {
+      "replicates": 30,
+      "candidate_count": {
+        "4": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "1": 8,
+            "2": 8,
+            "3": 9,
+            "4": 5
+          },
+          "mean_size": 2.3666666666666667,
+          "singletons": 8,
+          "all_candidates": 5,
+          "changed_from_cv": 12,
+          "same_as_unrestricted_cic": 24,
+          "unrestricted_cic_excluded": 6,
+          "selection_counts": {
+            "IND": 4,
+            "EX": 11,
+            "CTAR1": 9,
+            "AR1": 6
+          },
+          "membership_counts": {
+            "IND": 15,
+            "CTAR1": 20,
+            "EX": 21,
+            "AR1": 15
+          },
+          "paired_test_risk_difference": {
+            "mean": 0.00040290040699041775,
+            "sd": 0.0032867503136034394,
+            "mcse": 0.0006000757625492609
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0015867020168436304,
+            "sd": 0.008260910328919112,
+            "mcse": 0.0015082289775588064
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "3": 10,
+            "4": 16,
+            "1": 3,
+            "2": 1
+          },
+          "mean_size": 3.3,
+          "singletons": 3,
+          "all_candidates": 16,
+          "changed_from_cv": 17,
+          "same_as_unrestricted_cic": 29,
+          "unrestricted_cic_excluded": 1,
+          "selection_counts": {
+            "IND": 2,
+            "EX": 15,
+            "CTAR1": 7,
+            "AR1": 6
+          },
+          "membership_counts": {
+            "IND": 20,
+            "EX": 29,
+            "AR1": 25,
+            "CTAR1": 25
+          },
+          "paired_test_risk_difference": {
+            "mean": -1.6614207312855753e-05,
+            "sd": 0.00370230755612322,
+            "mcse": 0.0006759457877701704
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0016164557056950084,
+            "sd": 0.008484192402464638,
+            "mcse": 0.0015489945203479437
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "4": 29,
+            "3": 1
+          },
+          "mean_size": 3.966666666666667,
+          "singletons": 0,
+          "all_candidates": 29,
+          "changed_from_cv": 18,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "IND": 2,
+            "EX": 15,
+            "CTAR1": 6,
+            "AR1": 7
+          },
+          "membership_counts": {
+            "IND": 30,
+            "EX": 30,
+            "AR1": 30,
+            "CTAR1": 29
+          },
+          "paired_test_risk_difference": {
+            "mean": 7.130209053548182e-05,
+            "sd": 0.003733896297072244,
+            "mcse": 0.000681713076430493
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0015182801974468983,
+            "sd": 0.008520505321408479,
+            "mcse": 0.00155562432195941
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 90,
+        "mean": 0.003040819775735526,
+        "min": 2.157493433159796e-05,
+        "median": 0.0024583045622832353,
+        "max": 0.012178638531429484
+      },
+      "nonwinner_paired_se": {
+        "n": 90,
+        "mean": 0.004648055950745239,
+        "min": 0.00023319003482016027,
+        "median": 0.0043284490936576865,
+        "max": 0.01301014939120196
+      },
+      "nonwinner_gap_over_se": {
+        "n": 90,
+        "mean": 0.714155282423142,
+        "min": 0.008591736319628762,
+        "median": 0.5730688916519506,
+        "max": 3.201738282462826
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.0010899639625002015,
+        "min": 0.0,
+        "median": 0.0003370959747416852,
+        "max": 0.006809189045955559
+      },
+      "design": {
+        "name": "G12_outside",
+        "family": "gaussian",
+        "truth": "NONSTATIONARY",
+        "rho": 0.4,
+        "n": 50,
+        "visits": 5,
+        "irregular": true,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 53
+    },
+    "G13_omit_nonlinear": {
+      "replicates": 30,
+      "candidate_count": {
+        "3": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "3": 11,
+            "2": 11,
+            "1": 8
+          },
+          "mean_size": 2.1,
+          "singletons": 8,
+          "all_candidates": 11,
+          "changed_from_cv": 12,
+          "same_as_unrestricted_cic": 27,
+          "unrestricted_cic_excluded": 3,
+          "selection_counts": {
+            "AR1": 12,
+            "EX": 8,
+            "IND": 10
+          },
+          "membership_counts": {
+            "IND": 25,
+            "EX": 19,
+            "AR1": 19
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.001900697637054701,
+            "sd": 0.007648289118650969,
+            "mcse": 0.001396380158868814
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.000351645924391955,
+            "sd": 0.00696909962425435,
+            "mcse": 0.0012723776899016283
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "3": 22,
+            "2": 6,
+            "1": 2
+          },
+          "mean_size": 2.6666666666666665,
+          "singletons": 2,
+          "all_candidates": 22,
+          "changed_from_cv": 14,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "AR1": 11,
+            "EX": 6,
+            "IND": 13
+          },
+          "membership_counts": {
+            "IND": 29,
+            "EX": 26,
+            "AR1": 25
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0020877119911050235,
+            "sd": 0.00764797855533759,
+            "mcse": 0.0013963234580247235
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0009616757134287029,
+            "sd": 0.006051419093853365,
+            "mcse": 0.0011048329142069866
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "3": 29,
+            "2": 1
+          },
+          "mean_size": 2.966666666666667,
+          "singletons": 0,
+          "all_candidates": 29,
+          "changed_from_cv": 14,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "AR1": 11,
+            "EX": 6,
+            "IND": 13
+          },
+          "membership_counts": {
+            "IND": 30,
+            "EX": 30,
+            "AR1": 29
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0020877119911050235,
+            "sd": 0.00764797855533759,
+            "mcse": 0.0013963234580247235
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0009616757134287029,
+            "sd": 0.006051419093853365,
+            "mcse": 0.0011048329142069866
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 60,
+        "mean": 0.004655136159252204,
+        "min": 5.8410902911224525e-05,
+        "median": 0.002966246077226102,
+        "max": 0.018657551182916284
+      },
+      "nonwinner_paired_se": {
+        "n": 60,
+        "mean": 0.009944951845642605,
+        "min": 0.0010212032199586028,
+        "median": 0.0077278662331108335,
+        "max": 0.03666757696445086
+      },
+      "nonwinner_gap_over_se": {
+        "n": 60,
+        "mean": 0.5635712780912993,
+        "min": 0.014384580541914018,
+        "median": 0.4515404312039686,
+        "max": 2.2019567571581335
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.001280480844689982,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.013709934899934061
+      },
+      "design": {
+        "name": "G13_omit_nonlinear",
+        "family": "gaussian",
+        "truth": "AR1",
+        "rho": 0.4,
+        "n": 50,
+        "visits": 5,
+        "irregular": false,
+        "unbalanced": false,
+        "omitted": "nonlinear",
+        "hetero": false,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 225
+    },
+    "G14_omit_time": {
+      "replicates": 30,
+      "candidate_count": {
+        "3": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "3": 11,
+            "1": 7,
+            "2": 12
+          },
+          "mean_size": 2.1333333333333333,
+          "singletons": 7,
+          "all_candidates": 11,
+          "changed_from_cv": 10,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "EX": 2,
+            "AR1": 28
+          },
+          "membership_counts": {
+            "IND": 12,
+            "EX": 22,
+            "AR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0010715286831288677,
+            "sd": 0.003869771030755501,
+            "mcse": 0.0007065202953082686
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0008159843053261793,
+            "sd": 0.003530516529044029,
+            "mcse": 0.0006445811808674192
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "3": 20,
+            "1": 4,
+            "2": 6
+          },
+          "mean_size": 2.533333333333333,
+          "singletons": 4,
+          "all_candidates": 20,
+          "changed_from_cv": 10,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "EX": 2,
+            "AR1": 28
+          },
+          "membership_counts": {
+            "IND": 20,
+            "EX": 26,
+            "AR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0010715286831288677,
+            "sd": 0.003869771030755501,
+            "mcse": 0.0007065202953082686
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0008159843053261793,
+            "sd": 0.003530516529044029,
+            "mcse": 0.0006445811808674192
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "3": 28,
+            "2": 2
+          },
+          "mean_size": 2.933333333333333,
+          "singletons": 0,
+          "all_candidates": 28,
+          "changed_from_cv": 10,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "EX": 2,
+            "AR1": 28
+          },
+          "membership_counts": {
+            "IND": 28,
+            "EX": 30,
+            "AR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0010715286831288677,
+            "sd": 0.003869771030755501,
+            "mcse": 0.0007065202953082686
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0008159843053261793,
+            "sd": 0.003530516529044029,
+            "mcse": 0.0006445811808674192
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 60,
+        "mean": 0.0032070240662245265,
+        "min": 0.00010182986789441018,
+        "median": 0.0024018513366057957,
+        "max": 0.01186459697179306
+      },
+      "nonwinner_paired_se": {
+        "n": 60,
+        "mean": 0.0058985326494510595,
+        "min": 0.0013292015797528494,
+        "median": 0.005505247627772125,
+        "max": 0.011530578210186446
+      },
+      "nonwinner_gap_over_se": {
+        "n": 60,
+        "mean": 0.6290055704100843,
+        "min": 0.015261548128517424,
+        "median": 0.415391327331603,
+        "max": 2.295393875995231
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.0006051534046658975,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.002656221271021139
+      },
+      "design": {
+        "name": "G14_omit_time",
+        "family": "gaussian",
+        "truth": "AR1",
+        "rho": 0.4,
+        "n": 50,
+        "visits": 5,
+        "irregular": false,
+        "unbalanced": false,
+        "omitted": "time",
+        "hetero": false,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 58
+    },
+    "G15_heteroscedastic": {
+      "replicates": 30,
+      "candidate_count": {
+        "3": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "1": 12,
+            "3": 6,
+            "2": 12
+          },
+          "mean_size": 1.8,
+          "singletons": 12,
+          "all_candidates": 6,
+          "changed_from_cv": 9,
+          "same_as_unrestricted_cic": 24,
+          "unrestricted_cic_excluded": 6,
+          "selection_counts": {
+            "AR1": 23,
+            "EX": 4,
+            "IND": 3
+          },
+          "membership_counts": {
+            "AR1": 23,
+            "IND": 13,
+            "EX": 18
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0007114208844107258,
+            "sd": 0.004441498666139247,
+            "mcse": 0.0008109030028578575
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0008078778976980495,
+            "sd": 0.0058081433074101295,
+            "mcse": 0.00106041703556373
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "2": 13,
+            "3": 17
+          },
+          "mean_size": 2.566666666666667,
+          "singletons": 0,
+          "all_candidates": 17,
+          "changed_from_cv": 14,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "AR1": 25,
+            "EX": 3,
+            "IND": 2
+          },
+          "membership_counts": {
+            "EX": 29,
+            "AR1": 30,
+            "IND": 18
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0019764756337390167,
+            "sd": 0.0044804992007744515,
+            "mcse": 0.0008180234937160117
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0018253314149424915,
+            "sd": 0.007290896446553606,
+            "mcse": 0.001331129482737223
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "3": 29,
+            "2": 1
+          },
+          "mean_size": 2.966666666666667,
+          "singletons": 0,
+          "all_candidates": 29,
+          "changed_from_cv": 14,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "AR1": 25,
+            "EX": 3,
+            "IND": 2
+          },
+          "membership_counts": {
+            "IND": 29,
+            "EX": 30,
+            "AR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0019764756337390167,
+            "sd": 0.0044804992007744515,
+            "mcse": 0.0008180234937160117
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": -0.0018253314149424915,
+            "sd": 0.007290896446553606,
+            "mcse": 0.001331129482737223
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 60,
+        "mean": 0.0029669047976570357,
+        "min": 3.579413139668308e-05,
+        "median": 0.0025694655207883117,
+        "max": 0.00919196847826031
+      },
+      "nonwinner_paired_se": {
+        "n": 60,
+        "mean": 0.005220112101250157,
+        "min": 0.001284214508126379,
+        "median": 0.004581098882167473,
+        "max": 0.014241219633079703
+      },
+      "nonwinner_gap_over_se": {
+        "n": 60,
+        "mean": 0.6281557552254918,
+        "min": 0.00990259117157868,
+        "median": 0.5835738058481924,
+        "max": 2.45932203102413
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.0011936878395245457,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.00919196847826031
+      },
+      "design": {
+        "name": "G15_heteroscedastic",
+        "family": "gaussian",
+        "truth": "AR1",
+        "rho": 0.4,
+        "n": 50,
+        "visits": 5,
+        "irregular": false,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": true,
+        "effect": 0.35
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 78
+    },
+    "G16_large_null": {
+      "replicates": 30,
+      "candidate_count": {
+        "3": 30
+      },
+      "methods": {
+        "DT_0.5SE_CIC": {
+          "multiplier": 0.5,
+          "size_distribution": {
+            "1": 12,
+            "3": 10,
+            "2": 8
+          },
+          "mean_size": 1.9333333333333333,
+          "singletons": 12,
+          "all_candidates": 10,
+          "changed_from_cv": 8,
+          "same_as_unrestricted_cic": 27,
+          "unrestricted_cic_excluded": 3,
+          "selection_counts": {
+            "EX": 25,
+            "AR1": 3,
+            "IND": 2
+          },
+          "membership_counts": {
+            "EX": 27,
+            "AR1": 18,
+            "IND": 13
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.00024997825964810557,
+            "sd": 0.0029724764996372625,
+            "mcse": 0.0005426974768351085
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0007894689652281098,
+            "sd": 0.0027892480528217104,
+            "mcse": 0.0005092446923359372
+          }
+        },
+        "DT_1SE_CIC": {
+          "multiplier": 1.0,
+          "size_distribution": {
+            "2": 10,
+            "3": 20
+          },
+          "mean_size": 2.6666666666666665,
+          "singletons": 0,
+          "all_candidates": 20,
+          "changed_from_cv": 11,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "EX": 28,
+            "AR1": 2
+          },
+          "membership_counts": {
+            "EX": 30,
+            "AR1": 28,
+            "IND": 22
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0010463603102917717,
+            "sd": 0.00462102340258309,
+            "mcse": 0.000843679585451345
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0008075922402517862,
+            "sd": 0.002788126785694595,
+            "mcse": 0.0005090399779031006
+          }
+        },
+        "DT_2SE_CIC": {
+          "multiplier": 2.0,
+          "size_distribution": {
+            "3": 28,
+            "2": 2
+          },
+          "mean_size": 2.933333333333333,
+          "singletons": 0,
+          "all_candidates": 28,
+          "changed_from_cv": 11,
+          "same_as_unrestricted_cic": 30,
+          "unrestricted_cic_excluded": 0,
+          "selection_counts": {
+            "EX": 28,
+            "AR1": 2
+          },
+          "membership_counts": {
+            "IND": 28,
+            "EX": 30,
+            "AR1": 30
+          },
+          "paired_test_risk_difference": {
+            "mean": -0.0010463603102917717,
+            "sd": 0.00462102340258309,
+            "mcse": 0.000843679585451345
+          },
+          "paired_exposure_squared_error_difference": {
+            "mean": 0.0008075922402517862,
+            "sd": 0.002788126785694595,
+            "mcse": 0.0005090399779031006
+          }
+        }
+      },
+      "nonwinner_gap": {
+        "n": 60,
+        "mean": 0.0018610598522634813,
+        "min": 3.380075107032005e-05,
+        "median": 0.0013884192060161257,
+        "max": 0.006966882831426749
+      },
+      "nonwinner_paired_se": {
+        "n": 60,
+        "mean": 0.0033291848052925993,
+        "min": 0.000768296471530547,
+        "median": 0.002661569627575391,
+        "max": 0.008270647596001194
+      },
+      "nonwinner_gap_over_se": {
+        "n": 60,
+        "mean": 0.667184452147921,
+        "min": 0.004833632813532762,
+        "median": 0.5066585887938234,
+        "max": 3.8789035262428913
+      },
+      "nonwinner_zero_se_count": 0,
+      "main_selected_cv_gap": {
+        "n": 30,
+        "mean": 0.0007743230845937578,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.006966882831426749
+      },
+      "design": {
+        "name": "G16_large_null",
+        "family": "gaussian",
+        "truth": "EX",
+        "rho": 0.4,
+        "n": 100,
+        "visits": 5,
+        "irregular": false,
+        "unbalanced": false,
+        "omitted": "none",
+        "hetero": false,
+        "effect": 0
+      },
+      "illustrative_R_for_paired_risk_halfwidth_0p001": 83
+    }
+  },
+  "interpretation": [
+    "Pooled values describe implementation only; heterogeneous scenarios are not repeated samples from a single scientific setting.",
+    "Eligibility is gap <= multiplier times an approximate paired SE, not evidence that the candidate meets a practical noninferiority margin.",
+    "A larger SE admits more candidates at the same positive gap; noisier estimation therefore can widen this heuristic set.",
+    "Overlapping CV training sets and choosing the winner from the same data prevent treating this paired SE as an exact independent-cluster standard error or the set as a confidence set.",
+    "Increasing the multiplier nests eligible sets for a fixed candidate universe/reference, but adding candidates may change the reference and all gaps; those expanded-universe sets need not be nested.",
+    "Selection frequencies across independent simulated datasets do not measure split instability on the SAME dataset. That requires repeated split plans or outer bootstrap with the entire selector rerun.",
+    "One-percent total prediction loss can be large relative to reducible mean-prediction loss: total=1.02, irreducible=1, reducible=.02 gives a .0102 tolerance, 51% of reducible risk.",
+    "No independent test-set results were used to tune a tolerance, change the primary method, or fix the simulation budget."
+  ]
+}

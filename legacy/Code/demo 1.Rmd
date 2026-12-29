@@ -1,0 +1,519 @@
+---
+title: "demo"
+output: html_document
+date: "2025-04-11"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+A marginal approach to generalized linear models
+For clustered/correlated data, the difficulties in interpreting the parameter estimates from generalized linear mixed effects models with non-identity links suggests that other approaches are needed. One of the most popular of these is generalized estimating equations (GEE). GEE extends generalized linear models to correlated data but differs from mixed effects models in that GEE explicitly fits a marginal model to data.
+An abstract formulation of the generalized linear model
+The probability distributions used in generalized linear models are related because they are all members of what's called the exponential family of distributions. The density (mass) function of any member of the exponential family takes the following form.
+
+
+
+在 GEE（广义估计方程）中，“Working Correlation Structure” 指的是我们在估计方程中对同一受试者（或同一观测单位）内的重复测量之间的相关性所做的假设或近似。之所以称为“Working”，是因为即使该相关结构与真实情况并不完全一致，GEE 估计的回归系数在大样本下依然是一致估计（consistent）的，只不过如果工作相关结构更贴近真实相关性，估计的效率会更高。
+常见的 Working Correlation Structures
+###"independence": the observations within the groups are uncorrelated.
+###"exchangeable": each pair of observations in a group has the same correlation.
+###"unstructured": each pair of observations in a group is allowed to have a different correlation.
+###"AR-M": this is used to fit an autoregressive structure. To obtain a specific autoregressive structure requires the additional argument Mv. For example corstr="AR-M", Mv=1 yields an AR(1) structure, while corstr="AR-M", Mv=2 yields an AR(2) structure.
+###"non_stat_M_dep": stands for nonstationary M-dependent and generates a banded correlation matrix. It also requires the Mv argument to denote the number of nonzero off-diagonal bands that are to be estimated. Like "AR-M", "non_stat_M_dep" assumes there is a natural order to the data. Like "unstructured", "non_stat_M_dep" allows the entries within the each nonzero band to be different. As an example corstr="non_stat_M_dep", Mv=1 would correspond to the following correlation matrix for a group of size 4. Here α, β, and γ are parameters that need to be estimated.
+常见的选择GEE correlation Structure方法：
+There are three recommended methods for choosing a correlation structure for GEE (Hardin & Hilbe, 2003).
+
+Choose a correlation structure that reflects the manner in which the data were collected. For instance with temporal data a sensible correlation structure is one that includes time dependence, such as AR(1).
+Choose a correlation structure that minimizes Pan's QIC. QIC is a statistic that generalizes AIC to GEE but is used only for comparing models that are identical except for their different correlation structures. Note: This is not QAIC that is described in Burnham & Anderson (2002).
+Choose a correlation structure for which the sandwich estimates of the variance most closely approximate the naive estimate of the variance
+QIC：
+
+
+如果过去的协变量信息对当前响应有额外影响，但这些影响没有在模型中充分捕捉到——使用非对角线的相关结构（如CS或AR-1）可能会引入偏差, 接下来将讨论如何处理这些偏差在选择结果上的影响。
+###边缘模型（Marginal Model）的概念
+边缘模型，也称为总体平均模型或群体平均模型，是用来描述在整个样本（或总体）中，响应变量与协变量之间平均关系的模型。其特点如下：
+不考虑个体间的随机效应：
+边缘模型仅关注整体平均效应，即在给定协变量 𝑥
+后，响应变量的平均值如何变化，而不考虑个体特异性（例如各个被试的随机效应）对响应变量的影响。
+
+###结论：
+广义估计方程（GEE）方法的一个主要优点在于，即使数据中的各次观测间存在相关性（例如来自同一被试的重复测量数据具有相关性），我们仍然可以通过指定一个工作相关结构来正确估计回归参数 β。但在GEE中，我们关注的是边缘模型：用于描述总体水平上响应变量与协变量之间的平均关系，不考虑个体间的随机效应。GEE正是基于这种边缘模型来进行参数估计，在模型建立时，我们只对当前时点的协变量 
+用于描述总体水平上响应变量与协变量之间的平均关系，不考虑个体间的随机效应。GEE正是基于这种边缘模型来进行参数估计，在模型建立时，我们只对当前时点的协变量 xij建立模型，而不刻意捕捉过去信息或个体特异性效应。
+这样，在GEE方法中，我们将注意力集中在总体平均效应上，从而获得对群体水平上协变量影响的稳健估计，尽管数据中存在重复测量的相关性。
+###在这篇文章中，作者讨论了当使用GEE方法时，假设条件 (2) 起着关键作用。具体来说，条件 (2) 要求也就是说，当前时点 t 的响应值在给定当前协变量 xit后，其期望值与在给定所有时点协变量的情况下应当一致。
+###1. 当条件 (2) 得到满足或近似满足时：
+如果通过合理的变量选择或模型构建（例如将历史信息整合进协变量中），能够确保或近似满足条件 (2)，那么用复合对称结构（Compound Symmetry，CS）或一阶自回归结构（AR-1）作为工作相关结构是可取的。这样做可以利用对重复测量数据中存在的相关性的刻画，从而提高估计效率。这在理论上也是成立的，因为在这种情况下，使用正确的相关结构能够获得更小的方差（即更高的效率）。
+
+###2. 当条件 (2) 无法满足时：
+如果条件 (2) 不成立——也就是说，如果过去的协变量信息对当前响应有额外影响，但这些影响没有在模型中充分捕捉到——使用非对角线的相关结构（如CS或AR-1）可能会引入偏差。此时，为了确保参数估计的无偏性，更倾向于采用工作独立结构（independence），尽管这可能会牺牲一定的效率。因为在GEE框架下，使用独立结构时，即便实际数据存在相关性，由于采用了稳健（sandwich）估计，参数仍保持一致性和无偏性。
+
+目的： 在纵向或聚类数据中，不同时间点（或同一聚类内）的观测值往往存在相关性。若简单地假设这些观测值独立，虽然回归系数仍然一致，但在大多数情形下会损失效率。
+
+方法： GEE 通过指定一个“工作相关矩阵”（Working Correlation Matrix）来捕捉同一受试者内测量之间的相关性模式，并结合均值和方差函数来构造估计方程。
+
+影响： 如果工作相关结构能较好地匹配真实的相关模式，往往可以获得更精确（方差更小）的回归系数估计；但若不匹配，虽然系数不至于严重偏倚（在一定条件下依然一致），却可能效率较低或者在某些情形下产生偏倚（尤其当某些假设被违背时，如 Pepe and Anderson (1994) 提到的情形）。
+
+### 模拟过程说明
+# 1. 对于模型1和模型2，边际模型均为 E(Y|x) = β * x，但由于模型1和模型2在数据生成中涉及对过去 Y 的依赖，
+#    当使用非独立工作相关矩阵（如 CS 或 AR(1)）时，其估计可能存在偏差；而使用独立结构时，估计往往较为稳定。
+# 2. 对于模型3，边际模型也为 E(Y|x) = β * x，但此时真实数据结构的相关性为复合对称性（CS），因此使用 CS 结构可能更为有效。
+# 3. 为了比较不同方法的表现，通常需要进行多次重复模拟（例如重复 1000 次），计算各方法下估计 β 的偏差、方差与均方误差（MSE）。
+
+Then we will proceed different methods on selecting the working correlation structures.
+
+First we will generated the simulation data of the three models and first only proceed the data on gee models, calculate the MSE(VAR) to find the best sturcture on the data, then use PMSE to selcet the sturcture. Finally we will proceed on the QIC method. 
+
+```{r}
+# Simulation
+library(geepack)
+
+### The data generated for simulation
+
+## Model 1: Y_it = α * Y_i,t-1 + β * x_it + ε_it, 
+## Init Y_i0 = 0，and x_it ~ N(0,1), ε_it ~ N(0,1)
+simulate_model1 <- function(N, T, alpha, beta) {
+  sim_data <- data.frame()
+  for (i in 1:N) {
+    Y_prev <- 0  # 
+    for (t in 1:T) {
+      x <- rnorm(1, mean = 0, sd = 1)
+      eps <- rnorm(1, mean = 0, sd = 1)
+      Y_curr <- alpha * Y_prev + beta * x + eps
+      sim_data <- rbind(sim_data, data.frame(id = i, time = t, x = x, Y = Y_curr))
+      Y_prev <- Y_curr
+    }
+  }
+  return(sim_data)
+}
+
+## Model 2: Y_it = Y_i,t-1 * (β * x_it) + ε_it, 
+## Init Y_i0 = 1，Set β = 1，x_it ~ N(1,1)，ε_it ~ N(0,1)
+simulate_model2 <- function(N, T, beta) {
+  sim_data <- data.frame()
+  for (i in 1:N) {
+    Y_prev <- 1  # Init 1
+    for (t in 1:T) {
+      x <- rnorm(1, mean = 1, sd = 1)
+      eps <- rnorm(1, mean = 0, sd = 1)
+      Y_curr <- Y_prev * (beta * x) + eps
+      sim_data <- rbind(sim_data, data.frame(id = i, time = t, x = x, Y = Y_curr))
+      Y_prev <- Y_curr
+    }
+  }
+  return(sim_data)
+}
+
+## Model 3: Y_it = b_i + β * x_it + ε_it,
+## b_i ~ N(0,1)，x_it ~ N(0,1)，ε_it ~ N(0,1)
+simulate_model3 <- function(N, T, beta) {
+  sim_data <- data.frame()
+  # interception is random 
+  b <- rnorm(N, mean = 0, sd = 1)
+  for (i in 1:N) {
+    for (t in 1:T) {
+      x <- rnorm(1, mean = 0, sd = 1)
+      eps <- rnorm(1, mean = 0, sd = 1)
+      Y <- b[i] + beta * x + eps
+      sim_data <- rbind(sim_data, data.frame(id = i, time = t, x = x, Y = Y))
+    }
+  }
+  return(sim_data)
+}
+
+set.seed(123)
+N <- 100  
+T <- 5    #  5 observations of each individual
+alpha <- 0.5  # Model 1 
+beta_val <- 1  # β 
+
+# Generate the data for each models
+data1 <- simulate_model1(N, T, alpha, beta_val)
+data2 <- simulate_model2(N, T, beta_val)
+data3 <- simulate_model3(N, T, beta_val)
+
+### The GEE fitted models matches marginal models E(Y|x)=
+# independence, exchangeable(CS, ar1(AR(1))
+
+#  Model 1 
+gee_ind1 <- geeglm(Y ~ x, id = id, data = data1, family = gaussian, corstr = "independence") #(from geepack) for fitting GEE models.
+gee_cs1  <- geeglm(Y ~ x, id = id, data = data1, family = gaussian, corstr = "exchangeable")
+gee_ar1_1 <- geeglm(Y ~ x, id = id, data = data1, family = gaussian, corstr = "ar1")
+
+#  Model 2 
+gee_ind2 <- geeglm(Y ~ x, id = id, data = data2, family = gaussian, corstr = "independence")
+gee_cs2  <- geeglm(Y ~ x, id = id, data = data2, family = gaussian, corstr = "exchangeable")
+gee_ar1_2 <- geeglm(Y ~ x, id = id, data = data2, family = gaussian, corstr = "ar1")
+
+#  Model 3 
+gee_ind3 <- geeglm(Y ~ x, id = id, data = data3, family = gaussian, corstr = "independence")
+gee_cs3  <- geeglm(Y ~ x, id = id, data = data3, family = gaussian, corstr = "exchangeable")
+gee_ar1_3 <- geeglm(Y ~ x, id = id, data = data3, family = gaussian, corstr = "ar1")
+
+
+cat("Model 1 - GEE Estimates:\n")
+print(summary(gee_ind1))
+```
+
+
+```{r}
+#The for the fitted result
+print(summary(gee_cs1))
+```
+
+
+```{r}
+print(summary(gee_ar1_1))
+```
+
+
+```{r}
+cat("\nModel 2 - GEE Estimates:\n")
+print(summary(gee_ind2))
+```
+
+
+```{r}
+print(summary(gee_cs2))
+```
+
+
+```{r}
+print(summary(gee_ar1_2))
+```
+
+
+```{r}
+cat("\nModel 3 - GEE Estimates:\n")
+
+print(summary(gee_ind3))
+```
+
+
+```{r}
+print(summary(gee_cs3))
+```
+
+
+```{r}
+print(summary(gee_ar1_3))
+compute_MSE <- function(true_beta, est) {
+  return((est - true_beta)^2)
+}
+mse_ind1 <- compute_MSE(beta_val, coef(gee_ind1)["x"])
+mse_cs1  <- compute_MSE(beta_val, coef(gee_cs1)["x"])
+mse_ar1_1 <- compute_MSE(beta_val, coef(gee_ar1_1)["x"])
+cat("\nModel 1: MSE for beta estimates:\n")
+cat("Independence:", mse_ind1, "\n")
+cat("Exchangeable:", mse_cs1, "\n")
+cat("AR1:", mse_ar1_1, "\n")
+
+```
+
+
+
+
+```{r}
+library(geepack)
+
+## Model 1: Y_it = α * Y_i,t-1 + β * x_it + ε_it
+simulate_model1 <- function(N, T, alpha, beta) {
+  sim_data <- data.frame()
+  for (i in 1:N) {
+    Y_prev <- 0  # Init
+    for (t in 1:T) {
+      x <- rnorm(1, mean = 0, sd = 1)
+      eps <- rnorm(1, mean = 0, sd = 1)
+      Y_curr <- alpha * Y_prev + beta * x + eps
+      sim_data <- rbind(sim_data, data.frame(id = i, time = t, x = x, Y = Y_curr))
+      Y_prev <- Y_curr
+    }
+  }
+  return(sim_data)
+}
+
+#Calculate the Mean Square Error
+compute_MSE <- function(true_beta, est) {
+  return((est - true_beta)^2)
+}
+
+## Replications(Model 1）
+simulate_experiment <- function(R = 100, N = 100, T = 5, alpha = 0.5, beta_val = 1) {
+  mse_results <- matrix(NA, nrow = R, ncol = 3)
+  colnames(mse_results) <- c("Independence", "Exchangeable", "AR1")
+  
+  # Data frame for counting the minimized MSE
+  best_count <- c(Independence = 0, Exchangeable = 0, AR1 = 0)
+  
+  for (r in 1:R) {
+
+    data <- simulate_model1(N, T, alpha, beta_val)
+    
+    # The same as the one reduplication simulation in previous
+    gee_ind <- geeglm(Y ~ x, id = id, data = data, family = gaussian, corstr = "independence")
+    gee_cs  <- geeglm(Y ~ x, id = id, data = data, family = gaussian, corstr = "exchangeable")
+    gee_ar1 <- geeglm(Y ~ x, id = id, data = data, family = gaussian, corstr = "ar1")
+    
+    # Calculate the three β estimated 的 MSE
+    mse_ind <- compute_MSE(beta_val, coef(gee_ind)["x"])
+    mse_cs  <- compute_MSE(beta_val, coef(gee_cs)["x"])
+    mse_ar1 <- compute_MSE(beta_val, coef(gee_ar1)["x"])
+    
+    mse_results[r, ] <- c(mse_ind, mse_cs, mse_ar1)
+    
+    # Record the structure has the minimal MSE
+    current_mse <- c(mse_ind, mse_cs, mse_ar1)
+    best_index <- which.min(current_mse)
+    if (best_index == 1) {
+      best_count["Independence"] <- best_count["Independence"] + 1
+    } else if (best_index == 2) {
+      best_count["Exchangeable"] <- best_count["Exchangeable"] + 1
+    } else if (best_index == 3) {
+      best_count["AR1"] <- best_count["AR1"] + 1
+    }
+  }
+  
+  # Mean MSE and MSE(VAR)
+  mse_means <- colMeans(mse_results)
+  mse_vars  <- apply(mse_results, 2, var)
+  
+  return(list(mse_means = mse_means, mse_vars = mse_vars, best_count = best_count, raw_results = mse_results))
+}
+
+# 100 reduplicates, 5 Observations, set beta as 1.0
+set.seed(123)
+results <- simulate_experiment(R = 100, N = 100, T = 5, alpha = 0.5, beta_val = 1)
+
+cat("\nMean MSE:\n")
+print(results$mse_means)
+cat("\nMSE MSE(VAR):\n")
+print(results$mse_vars)
+
+cat("\n In 100 times replications，The mininal MSE times corresponding to the structure:\n")
+print(results$best_count)
+
+```
+
+```{r}
+library(geepack)
+
+## ---------------------------
+## Model 2:
+## Y_it = Y_i,t-1 * (β * x_it) + ε_it
+## Init Y_i0 = 1, set β = 1 ，x_it ~ N(1,1)，ε_it ~ N(0,1)
+## ---------------------------
+
+simulate_model2 <- function(N, T, beta) {
+  sim_data <- data.frame()
+  for (i in 1:N) {
+    Y_prev <- 1  # Init 1
+    for (t in 1:T) {
+      x <- rnorm(1, mean = 1, sd = 1)
+      eps <- rnorm(1, mean = 0, sd = 1)
+      Y_curr <- Y_prev * (beta * x) + eps
+      sim_data <- rbind(sim_data, data.frame(id = i, time = t, x = x, Y = Y_curr))
+      Y_prev <- Y_curr
+    }
+  }
+  return(sim_data)
+}
+
+
+compute_MSE <- function(true_beta, est) {
+  return((est - true_beta)^2)
+}
+
+## Simulate of Model 2, R times replications
+simulate_experiment_model2 <- function(R = 100, N = 100, T = 5, beta_val = 1) {
+  mse_results <- matrix(NA, nrow = R, ncol = 3)
+  colnames(mse_results) <- c("Independence", "Exchangeable", "AR1")
+  
+  # Get the minimal MSE
+  best_count <- c(Independence = 0, Exchangeable = 0, AR1 = 0)
+  
+  for (r in 1:R) {
+    # 1. Generate the simulation data of (Model 2)
+    data <- simulate_model2(N, T, beta_val)
+    
+    # 2. fit GEE models, respectively
+    gee_ind <- geeglm(Y ~ x, id = id, data = data, family = gaussian, corstr = "independence")
+    gee_cs  <- geeglm(Y ~ x, id = id, data = data, family = gaussian, corstr = "exchangeable")
+    gee_ar1 <- geeglm(Y ~ x, id = id, data = data, family = gaussian, corstr = "ar1")
+    
+    # 3. Calculate the MSE 
+    mse_ind <- compute_MSE(beta_val, coef(gee_ind)["x"])
+    mse_cs  <- compute_MSE(beta_val, coef(gee_cs)["x"])
+    mse_ar1 <- compute_MSE(beta_val, coef(gee_ar1)["x"])
+    
+    mse_vec <- c(mse_ind, mse_cs, mse_ar1)
+    mse_results[r, ] <- mse_vec
+    
+    # Record the structure has the minimal MSE
+    best_idx <- which.min(mse_vec)
+    if (best_idx == 1) {
+      best_count["Independence"] <- best_count["Independence"] + 1
+    } else if (best_idx == 2) {
+      best_count["Exchangeable"] <- best_count["Exchangeable"] + 1
+    } else {
+      best_count["AR1"] <- best_count["AR1"] + 1
+    }
+  }
+  
+  
+  mse_means <- colMeans(mse_results)
+  mse_vars <- apply(mse_results, 2, var)
+  
+  
+  return(list(
+    mse_means = mse_means,
+    mse_vars = mse_vars,
+    best_count = best_count,
+    raw_results = mse_results
+  ))
+}
+
+## 100 reduplicates, 5 Observations, set beta as 1.0
+set.seed(123)
+results_model2 <- simulate_experiment_model2(R = 100, N = 100, T = 5, beta_val = 1)
+
+cat("----- Model 2 Simulation Results -----\n")
+
+cat("\nMean MSE:\n")
+print(results_model2$mse_means)
+
+cat("\nMSE MSE(VAR):\n")
+print(results_model2$mse_vars)
+
+cat("\n In 100 times replications，The mininal MSE times corresponding to the structure:\n")
+print(results_model2$best_count)
+
+```
+
+
+```{r}
+library(geepack)
+
+## ---------------------------
+## Model 3:
+## Y_it = b_i + β * x_it + ε_it
+## b_i ~ N(0,1), x_it ~ N(0,1), ε_it ~ N(0,1)
+## ---------------------------
+
+simulate_model3 <- function(N, T, beta) {
+  sim_data <- data.frame()
+  
+  b <- rnorm(N, mean = 0, sd = 1)
+  for (i in 1:N) {
+    for (t in 1:T) {
+      x <- rnorm(1, mean = 0, sd = 1)
+      eps <- rnorm(1, mean = 0, sd = 1)
+      Y <- b[i] + beta * x + eps
+      sim_data <- rbind(sim_data, data.frame(id = i, time = t, x = x, Y = Y))
+    }
+  }
+  return(sim_data)
+}
+
+compute_MSE <- function(true_beta, est) {
+  (est - true_beta)^2
+}
+
+simulate_experiment_model3 <- function(R = 100, N = 100, T = 5, beta_val = 1) {
+  mse_results <- matrix(NA, nrow = R, ncol = 3)
+  colnames(mse_results) <- c("Independence", "Exchangeable", "AR1")
+  best_count <- c(Independence = 0, Exchangeable = 0, AR1 = 0)
+  
+  for (r in 1:R) {
+    data <- simulate_model3(N, T, beta_val)
+
+    gee_ind <- geeglm(Y ~ x, id = id, data = data, family = gaussian, corstr = "independence")
+    gee_cs  <- geeglm(Y ~ x, id = id, data = data, family = gaussian, corstr = "exchangeable")
+    gee_ar1 <- geeglm(Y ~ x, id = id, data = data, family = gaussian, corstr = "ar1")
+
+    mse_ind <- compute_MSE(beta_val, coef(gee_ind)["x"])
+    mse_cs  <- compute_MSE(beta_val, coef(gee_cs)["x"])
+    mse_ar1 <- compute_MSE(beta_val, coef(gee_ar1)["x"])
+    
+    mse_vec <- c(mse_ind, mse_cs, mse_ar1)
+    mse_results[r, ] <- mse_vec
+    
+    best_idx <- which.min(mse_vec)
+    if (best_idx == 1) {
+      best_count["Independence"] <- best_count["Independence"] + 1
+    } else if (best_idx == 2) {
+      best_count["Exchangeable"] <- best_count["Exchangeable"] + 1
+    } else {
+      best_count["AR1"] <- best_count["AR1"] + 1
+    }
+  }
+  
+  mse_means <- colMeans(mse_results)
+  mse_vars  <- apply(mse_results, 2, var)
+  
+  return(list(
+    mse_means = mse_means,
+    mse_vars = mse_vars,
+    best_count = best_count,
+    raw_results = mse_results
+  ))
+}
+
+set.seed(123)
+results_model3 <- simulate_experiment_model3(R = 100, N = 100, T = 5, beta_val = 1)
+
+cat("----- Model 3 Simulation Results -----\n")
+
+cat("\nMean MSE:\n")
+print(results_model3$mse_means)
+
+cat("\nMSE MSE(VAR):\n")
+print(results_model3$mse_vars)
+
+cat("\n In 100 times replications，The mininal MSE times corresponding to the structure:\n")
+print(results_model3$best_count)
+
+```
+
+之前提到的 PMSE（预测均方误差）方法，主要思想是：
+
+目标： 选取一个工作相关结构，使得在预测新数据时平均预测误差最小。
+
+做法： 利用自助法（bootstrap）或交叉验证（cross-validation）等方法，对不同的相关结构（Independence, CS, AR-1 等）分别做 GEE 拟合，然后在“验证数据”上计算预测误差（如 再比较哪个结构的平均误差更低。
+
+结论： 通常我们会选 PMSE 最小的那种相关结构，意味着它在预测和估计方面更符合数据特征。
+
+为什么要用 PMSE 来做选择？
+传统做法：很多人使用准则如 QIC (Quasi-likelihood under the Independence model Criterion) 或者根据经验、模型对比来判断哪种工作相关结构更好。
+
+PMSE 视角：Pan and Connett (2002) 提出的思路是直接看模型对未来观测（或“留一法”数据）的预测性能，这在统计学上是相对直观且常见的模型选择手段。如果一个工作相关结构能更好地捕捉数据的关联模式，那么它的预测误差往往会更小
+
+然后使用BOOT, BOOT2, BOOTCV to do the simulation on the three models
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

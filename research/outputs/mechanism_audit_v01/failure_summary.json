@@ -1,0 +1,74 @@
+{
+  "cases": 19,
+  "binary_cases": 18,
+  "still_failed_safeguarded": 18,
+  "rank_deficient": 0,
+  "binary_complete_separation": 0,
+  "binary_quasi_complete_separation": 0,
+  "unique_clusters": {
+    "min": 28,
+    "max": 34
+  },
+  "control_unique_clusters": {
+    "min": 28,
+    "max": 38
+  },
+  "effective_original_clusters": {
+    "min": 21.1864406779661,
+    "max": 27.17391304347826
+  },
+  "multiplicity_index_definition": "(sum w)^2/sum(w^2), a duplicate-weight concentration index; not an established GEE effective sample size; bootstrap pseudo-clusters remain valid resampling units",
+  "binary_ind_probability": {
+    "min": 0.003032631853665806,
+    "max": 0.9756038549445067
+  },
+  "binary_ind_pearson_max": {
+    "min": 1.821691006569507,
+    "max": 9.308407229345061
+  },
+  "binary_last_unit_step_pearson_max": {
+    "min": 27.358480303607937,
+    "max": 31622.776601683792
+  },
+  "binary_last_unit_step_floor_cases": 17,
+  "binary_last_unit_step_positive_upper_boundary": 16,
+  "binary_last_unit_step_near_positive_upper_boundary": 17,
+  "binary_last_unit_step_negative_EX_boundary": 1,
+  "binary_last_unit_step_condition": {
+    "min": 1193.0075894410647,
+    "max": 87083245822.66853
+  },
+  "binary_candidate_bread_condition_at_IND_beta": {
+    "min": 12.241353841885667,
+    "max": 42.22080265759388
+  },
+  "binary_IND_bread_condition": {
+    "min": 13.541856326238095,
+    "max": 22.04378458851939
+  },
+  "binary_control_joint_condition": {
+    "min": 11.82728533524548,
+    "max": 26.947309054929086
+  },
+  "binary_control_joint_pearson_max": {
+    "min": 2.071824329352558,
+    "max": 5.229963480106029
+  },
+  "binary_candidate_Frechet_violation_cases_at_IND_beta": 13,
+  "binary_last_unit_step_Frechet_violation_cases": 18,
+  "binary_control_joint_Frechet_violation_cases": 6,
+  "source_sha256": "951b6ae46f28d58a5ac1c8f6ba4078806a70ceca054f332dfe2adf419a1da730",
+  "trace_file_sha256": "07b2dc7fda4120e77e219719fd5a210eec44dfd69acec9325b366e9128497ffe",
+  "elapsed_seconds": 0.9049610999645665,
+  "limitations": [
+    "19 fit identities are not 19 independent simulated datasets; shared bootstraps and controls repeat.",
+    "LP separation tests concern ordinary independence logistic regression, not nonexistence of joint GEE roots.",
+    "Old 500-iteration diagnostic traces illustrate feedback but are not internal logs of the safeguarded run.",
+    "Control selection is deterministic/descriptive, and does not establish a causal effect of multiplicity.",
+    "multiplicity_effective_clusters is only (sum w)^2/sum(w^2), a duplicate-weight concentration index, not an established GEE effective sample size.",
+    "Pearson magnitude near 31622.7766 reflects the engine variance floor 1e-9; it is a numerical-protection diagnostic, not an estimate of a true residual scale.",
+    "independence_state uses IND beta but the selected candidate's nuisance moment and working covariance; independence_fit uses IND working correlation itself.",
+    "Bernoulli pairwise feasibility is diagnostic only: a working covariance need not correspond to a realizable joint binary distribution.",
+    "No new pilot or formal simulation and no changes to estimator parameters or solver defaults."
+  ]
+}

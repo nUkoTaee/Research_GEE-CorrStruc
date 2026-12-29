@@ -1,0 +1,20 @@
+scenario,replicate,bootstrap,structure,unique_subjects,original_error,max_iterations,retry_converged,iterations,beta_exposure,error,seconds
+B01_ind,10,10,AR1,31,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,0.5801961999968626
+B01_ind,14,10,EX,28,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,0.47267619999911403
+B02_latent_ex,4,14,EX,31,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,0.4240217999977176
+B02_latent_ex,4,16,EX,34,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,0.4580478999996558
+B02_latent_ex,4,18,EX,29,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,0.4804278000010527
+B02_latent_ex,21,0,EX,32,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,0.46590419999847654
+B02_latent_ex,21,0,AR1,32,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,0.5391461999970488
+B02_latent_ex,21,13,AR1,32,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,0.5201768999977503
+B02_latent_ex,21,15,EX,29,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,0.4583256999976584
+B02_latent_ex,21,15,AR1,29,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,0.5537582999968436
+B02_latent_ex,25,1,EX,30,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,0.3508302999980515
+B03_latent_ar1_null,3,17,AR1,31,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,0.4044279000008828
+B04_latent_ctar1,7,9,AR1,31,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,0.39241149999725167
+B04_latent_ctar1,9,3,CTAR1,32,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,1.4867874999981723
+B04_latent_ctar1,9,7,CTAR1,30,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,1.5095155999952112
+B04_latent_ctar1,13,7,AR1,29,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,0.3843314999976428
+B04_latent_ctar1,13,7,CTAR1,29,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,1.3866277999986778
+B04_latent_ctar1,21,1,CTAR1,33,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,21.152547700003197
+G12_outside,24,4,CTAR1,31,no convergence in 100 iterations,1000,False,,,no convergence in 1000 iterations,2.3269204999960493

@@ -1,0 +1,17 @@
+[
+  {
+    "scenario": "G02_ex",
+    "replicate": 0,
+    "exact_match_excluding_time": true
+  },
+  {
+    "scenario": "G11_unbalanced_ctar1",
+    "replicate": 0,
+    "exact_match_excluding_time": true
+  },
+  {
+    "scenario": "B02_latent_ex",
+    "replicate": 0,
+    "exact_match_excluding_time": true
+  }
+]

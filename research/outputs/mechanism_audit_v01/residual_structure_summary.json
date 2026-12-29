@@ -1,0 +1,752 @@
+{
+  "data": {
+    "source": "dat/FEV1.txt",
+    "source_sha256": "a2a54fb856cf0e48dd99906f86e7bda80385d4818a5e2579553bf3aaf2838bd7",
+    "subjects": 300,
+    "observations": 1994,
+    "visits_min": 1,
+    "visits_max": 12,
+    "singleton_subjects": 48,
+    "time_unit": "years",
+    "adjacent_gap_quantiles": [
+      0.7364999999999995,
+      0.9692000000000007,
+      1.013,
+      1.056799999999999,
+      10.061599999999999
+    ],
+    "gaps_over_1_5_years": 128,
+    "adjacent_pairs": 1694,
+    "mean_columns": [
+      "intercept",
+      "baseline_age_centered",
+      "elapsed_age",
+      "elapsed_age_squared",
+      "baseline_height_centered_per_0.1m",
+      "height_change_per_0.1m"
+    ],
+    "centers": {
+      "baseline_age": 8.297121333333338,
+      "baseline_height": 1.289133333333333
+    }
+  },
+  "joint_gee_fits": {
+    "IND": {
+      "beta": [
+        0.3856516558146859,
+        0.010716705854488603,
+        0.048787719407291506,
+        -0.0015345240013725772,
+        0.1718791292847749,
+        0.12765760874313953
+      ],
+      "robust_se": [
+        0.00680890261025076,
+        0.008727913659680096,
+        0.007956686079624572,
+        0.0004554458756158291,
+        0.013659047200036249,
+        0.009489285642878804
+      ],
+      "alpha": 0.0,
+      "step_residual": 2.935855904837478e-17,
+      "solver": "independence_or_fixed",
+      "QIC": 2034.2668338530025,
+      "CIC": 23.133416926501297,
+      "CIC_MD": 24.170836236546783,
+      "PRESS": 2035.8153670877482
+    },
+    "EX": {
+      "beta": [
+        0.3866920752908705,
+        -0.000334669901782558,
+        0.03488331012232094,
+        -0.0009281476258847527,
+        0.1873068193865831,
+        0.14699060908978545
+      ],
+      "robust_se": [
+        0.00672625105027796,
+        0.010132549346884333,
+        0.004579721187060251,
+        0.00028347001726330897,
+        0.015074343404178637,
+        0.005069286358660819
+      ],
+      "alpha": 0.6571044142622017,
+      "step_residual": 2.1327088841432694e-12,
+      "solver": "joint_stable_ct",
+      "QIC": 2054.3299941084124,
+      "CIC": 21.573802227925597,
+      "CIC_MD": 22.371753362562856,
+      "PRESS": 1841.8781622641927
+    },
+    "AR1": {
+      "beta": [
+        0.38251792721137157,
+        0.003928994846559707,
+        0.04791108749325251,
+        -0.0018595382826565462,
+        0.17794122190430597,
+        0.1346371552869078
+      ],
+      "robust_se": [
+        0.007138512693291298,
+        0.009234178167522571,
+        0.005356937061667946,
+        0.0003298890108436268,
+        0.013887349115899925,
+        0.006325954454974826
+      ],
+      "alpha": 0.752260556861668,
+      "step_residual": 1.9089982107028833e-12,
+      "solver": "joint_stable_ct",
+      "QIC": 2040.689071533526,
+      "CIC": 20.55001907763215,
+      "CIC_MD": 21.274614376784356,
+      "PRESS": 1853.8498749467049
+    },
+    "CTAR1": {
+      "beta": [
+        0.38270670825761705,
+        -0.0002484319918112864,
+        0.04990688628485346,
+        -0.002040148006486431,
+        0.18197200284146173,
+        0.13320567328548344
+      ],
+      "robust_se": [
+        0.007214538613234052,
+        0.010015599709864285,
+        0.0052673600026688135,
+        0.00032747019060651176,
+        0.014823563910555816,
+        0.00613797476203377
+      ],
+      "alpha": 0.8995858380481389,
+      "step_residual": 3.048991128906057e-11,
+      "solver": "joint_stable_ct",
+      "QIC": 2051.2689749079964,
+      "CIC": 21.7039481132153,
+      "CIC_MD": 22.455531217917414,
+      "PRESS": 3649.4517141853053
+    }
+  },
+  "common_residual_scale": 0.013310666807061314,
+  "diagnostic_kernel_projections": {
+    "IND": {
+      "parameters": [],
+      "loss": 1.8182987620713347,
+      "parameters_count": 0
+    },
+    "EX": {
+      "parameters": [
+        0.6788436620212556
+      ],
+      "loss": 1.3574700446049062,
+      "parameters_count": 1
+    },
+    "AR1_observed_order": {
+      "parameters": [
+        0.884672547997646
+      ],
+      "loss": 1.36508428079811,
+      "parameters_count": 1
+    },
+    "CTAR1_years": {
+      "parameters": [
+        0.9023293603661586
+      ],
+      "loss": 1.359857086288672,
+      "parameters_count": 1
+    },
+    "RI_plus_CTAR1": {
+      "parameters": [
+        0.5814406552181491,
+        0.6244146250624872
+      ],
+      "loss": 1.3519986783673927,
+      "parameters_count": 2,
+      "parameter_names": [
+        "persistent_fraction",
+        "decay_rate_per_year"
+      ],
+      "transient_half_life_years": 1.110075185203389
+    }
+  },
+  "actual_time_residual_product_bins": [
+    {
+      "lower": 0.0,
+      "upper": 1.5,
+      "pairs_or_observations": 1566,
+      "subjects": 247,
+      "mean": 0.7711909361516972,
+      "mean_x": 0.9985655106443265
+    },
+    {
+      "lower": 1.5,
+      "upper": 2.5,
+      "pairs_or_observations": 1319,
+      "subjects": 221,
+      "mean": 0.7199118933289379,
+      "mean_x": 2.00045755584285
+    },
+    {
+      "lower": 2.5,
+      "upper": 4.5,
+      "pairs_or_observations": 2077,
+      "subjects": 210,
+      "mean": 0.6722691993356849,
+      "mean_x": 3.4454264005123423
+    },
+    {
+      "lower": 4.5,
+      "upper": 6.5,
+      "pairs_or_observations": 1457,
+      "subjects": 194,
+      "mean": 0.6087230130690836,
+      "mean_x": 5.4941372018116486
+    },
+    {
+      "lower": 6.5,
+      "upper": 9.0,
+      "pairs_or_observations": 1010,
+      "subjects": 189,
+      "mean": 0.5944360929999616,
+      "mean_x": 7.533089061132871
+    },
+    {
+      "lower": 9.0,
+      "upper": 15.0,
+      "pairs_or_observations": 419,
+      "subjects": 138,
+      "mean": 0.46368942632859284,
+      "mean_x": 9.609044758454106
+    }
+  ],
+  "observed_order_residual_product_bins": [
+    {
+      "lower": 0.5,
+      "upper": 1.5,
+      "pairs_or_observations": 1694,
+      "subjects": 252,
+      "mean": 0.7551548586796496,
+      "mean_x": 1.0
+    },
+    {
+      "lower": 1.5,
+      "upper": 2.5,
+      "pairs_or_observations": 1442,
+      "subjects": 228,
+      "mean": 0.6935678111546644,
+      "mean_x": 2.0
+    },
+    {
+      "lower": 2.5,
+      "upper": 3.5,
+      "pairs_or_observations": 1214,
+      "subjects": 209,
+      "mean": 0.6768493617807582,
+      "mean_x": 3.0
+    },
+    {
+      "lower": 3.5,
+      "upper": 4.5,
+      "pairs_or_observations": 1005,
+      "subjects": 196,
+      "mean": 0.60125647040263,
+      "mean_x": 4.0
+    },
+    {
+      "lower": 4.5,
+      "upper": 5.5,
+      "pairs_or_observations": 809,
+      "subjects": 185,
+      "mean": 0.6147588826160658,
+      "mean_x": 5.0
+    },
+    {
+      "lower": 5.5,
+      "upper": 6.5,
+      "pairs_or_observations": 624,
+      "subjects": 170,
+      "mean": 0.6210176335376367,
+      "mean_x": 6.0
+    },
+    {
+      "lower": 6.5,
+      "upper": 7.5,
+      "pairs_or_observations": 454,
+      "subjects": 147,
+      "mean": 0.6111536500886562,
+      "mean_x": 7.0
+    },
+    {
+      "lower": 7.5,
+      "upper": 8.5,
+      "pairs_or_observations": 307,
+      "subjects": 124,
+      "mean": 0.5834227054756068,
+      "mean_x": 8.0
+    },
+    {
+      "lower": 8.5,
+      "upper": 9.5,
+      "pairs_or_observations": 183,
+      "subjects": 92,
+      "mean": 0.4226430373356072,
+      "mean_x": 9.0
+    },
+    {
+      "lower": 9.5,
+      "upper": 10.5,
+      "pairs_or_observations": 91,
+      "subjects": 66,
+      "mean": 0.3985483638647637,
+      "mean_x": 10.0
+    },
+    {
+      "lower": 10.5,
+      "upper": 11.5,
+      "pairs_or_observations": 25,
+      "subjects": 25,
+      "mean": 0.4544972265014577,
+      "mean_x": 11.0
+    }
+  ],
+  "residual_mean_bins": [
+    {
+      "lower": 0.0,
+      "upper": 2.0,
+      "pairs_or_observations": 622,
+      "subjects": 300,
+      "mean": 0.0017029728177698218,
+      "mean_x": 0.537867
+    },
+    {
+      "lower": 2.0,
+      "upper": 4.0,
+      "pairs_or_observations": 281,
+      "subjects": 181,
+      "mean": -0.011850519604954292,
+      "mean_x": 2.9068476979742184
+    },
+    {
+      "lower": 4.0,
+      "upper": 6.0,
+      "pairs_or_observations": 331,
+      "subjects": 179,
+      "mean": -0.0075018530136651464,
+      "mean_x": 4.778441061452514
+    },
+    {
+      "lower": 6.0,
+      "upper": 8.0,
+      "pairs_or_observations": 325,
+      "subjects": 189,
+      "mean": 0.014646199650698761,
+      "mean_x": 6.786458465608466
+    },
+    {
+      "lower": 8.0,
+      "upper": 10.0,
+      "pairs_or_observations": 309,
+      "subjects": 157,
+      "mean": 0.005671437176151056,
+      "mean_x": 8.716732802547769
+    },
+    {
+      "lower": 10.0,
+      "upper": 15.0,
+      "pairs_or_observations": 126,
+      "subjects": 97,
+      "mean": -0.013662127238624418,
+      "mean_x": 10.407304639175258
+    }
+  ],
+  "squared_pearson_residual_bins": [
+    {
+      "lower": 0.0,
+      "upper": 2.0,
+      "pairs_or_observations": 622,
+      "subjects": 300,
+      "mean": 1.134394004510387,
+      "mean_x": 0.537867
+    },
+    {
+      "lower": 2.0,
+      "upper": 4.0,
+      "pairs_or_observations": 281,
+      "subjects": 181,
+      "mean": 0.868864953771661,
+      "mean_x": 2.9068476979742184
+    },
+    {
+      "lower": 4.0,
+      "upper": 6.0,
+      "pairs_or_observations": 331,
+      "subjects": 179,
+      "mean": 1.1319363431522718,
+      "mean_x": 4.778441061452514
+    },
+    {
+      "lower": 6.0,
+      "upper": 8.0,
+      "pairs_or_observations": 325,
+      "subjects": 189,
+      "mean": 1.0150203592885998,
+      "mean_x": 6.786458465608466
+    },
+    {
+      "lower": 8.0,
+      "upper": 10.0,
+      "pairs_or_observations": 309,
+      "subjects": 157,
+      "mean": 0.9578066704274064,
+      "mean_x": 8.716732802547769
+    },
+    {
+      "lower": 10.0,
+      "upper": 15.0,
+      "pairs_or_observations": 126,
+      "subjects": 97,
+      "mean": 0.8384037556608003,
+      "mean_x": 10.407304639175258
+    }
+  ],
+  "residual_products_by_followup_phase": {
+    "midpoint_under_4_years": [
+      {
+        "lower": 0.0,
+        "upper": 1.5,
+        "pairs_or_observations": 694,
+        "subjects": 226,
+        "mean": 0.6837210521996688,
+        "mean_x": 1.0144080014749262
+      },
+      {
+        "lower": 1.5,
+        "upper": 2.5,
+        "pairs_or_observations": 502,
+        "subjects": 191,
+        "mean": 0.6398563366519778,
+        "mean_x": 2.0348531413612565
+      },
+      {
+        "lower": 2.5,
+        "upper": 4.5,
+        "pairs_or_observations": 827,
+        "subjects": 189,
+        "mean": 0.6171971236629932,
+        "mean_x": 3.4961311640211643
+      },
+      {
+        "lower": 4.5,
+        "upper": 6.5,
+        "pairs_or_observations": 505,
+        "subjects": 182,
+        "mean": 0.6113634257749028,
+        "mean_x": 5.438982326007326
+      },
+      {
+        "lower": 6.5,
+        "upper": 9.0,
+        "pairs_or_observations": 203,
+        "subjects": 179,
+        "mean": 0.5659186601485228,
+        "mean_x": 7.144704189944135
+      },
+      {
+        "lower": 9.0,
+        "upper": 15.0,
+        "pairs_or_observations": 0,
+        "subjects": 0,
+        "mean": null,
+        "mean_x": null
+      }
+    ],
+    "midpoint_at_least_4_years": [
+      {
+        "lower": 0.0,
+        "upper": 1.5,
+        "pairs_or_observations": 872,
+        "subjects": 202,
+        "mean": 0.8141089778825525,
+        "mean_x": 0.98569127534182
+      },
+      {
+        "lower": 1.5,
+        "upper": 2.5,
+        "pairs_or_observations": 817,
+        "subjects": 198,
+        "mean": 0.7591298411759946,
+        "mean_x": 1.9825296212121208
+      },
+      {
+        "lower": 2.5,
+        "upper": 4.5,
+        "pairs_or_observations": 1250,
+        "subjects": 187,
+        "mean": 0.6826331206185118,
+        "mean_x": 3.41992027648525
+      },
+      {
+        "lower": 4.5,
+        "upper": 6.5,
+        "pairs_or_observations": 952,
+        "subjects": 170,
+        "mean": 0.6025917220086404,
+        "mean_x": 5.5189838769841275
+      },
+      {
+        "lower": 6.5,
+        "upper": 9.0,
+        "pairs_or_observations": 807,
+        "subjects": 165,
+        "mean": 0.6119438645439327,
+        "mean_x": 7.700017352332852
+      },
+      {
+        "lower": 9.0,
+        "upper": 15.0,
+        "pairs_or_observations": 419,
+        "subjects": 138,
+        "mean": 0.46368942632859284,
+        "mean_x": 9.609044758454106
+      }
+    ]
+  },
+  "cholesky_whitened_residual_product_bins": {
+    "IND": [
+      {
+        "lower": 0.0,
+        "upper": 1.5,
+        "pairs_or_observations": 1566,
+        "subjects": 247,
+        "mean": 0.7711909361516972,
+        "mean_x": 0.9985655106443265
+      },
+      {
+        "lower": 1.5,
+        "upper": 2.5,
+        "pairs_or_observations": 1319,
+        "subjects": 221,
+        "mean": 0.7199118933289379,
+        "mean_x": 2.00045755584285
+      },
+      {
+        "lower": 2.5,
+        "upper": 4.5,
+        "pairs_or_observations": 2077,
+        "subjects": 210,
+        "mean": 0.6722691993356849,
+        "mean_x": 3.4454264005123423
+      },
+      {
+        "lower": 4.5,
+        "upper": 6.5,
+        "pairs_or_observations": 1457,
+        "subjects": 194,
+        "mean": 0.6087230130690836,
+        "mean_x": 5.4941372018116486
+      },
+      {
+        "lower": 6.5,
+        "upper": 9.0,
+        "pairs_or_observations": 1010,
+        "subjects": 189,
+        "mean": 0.5944360929999616,
+        "mean_x": 7.533089061132871
+      },
+      {
+        "lower": 9.0,
+        "upper": 15.0,
+        "pairs_or_observations": 419,
+        "subjects": 138,
+        "mean": 0.46368942632859284,
+        "mean_x": 9.609044758454106
+      }
+    ],
+    "EX": [
+      {
+        "lower": 0.0,
+        "upper": 1.5,
+        "pairs_or_observations": 1566,
+        "subjects": 247,
+        "mean": 0.24967708939149638,
+        "mean_x": 0.9985655106443265
+      },
+      {
+        "lower": 1.5,
+        "upper": 2.5,
+        "pairs_or_observations": 1319,
+        "subjects": 221,
+        "mean": 0.09353356717700234,
+        "mean_x": 2.00045755584285
+      },
+      {
+        "lower": 2.5,
+        "upper": 4.5,
+        "pairs_or_observations": 2077,
+        "subjects": 210,
+        "mean": 0.05098490889177553,
+        "mean_x": 3.4454264005123423
+      },
+      {
+        "lower": 4.5,
+        "upper": 6.5,
+        "pairs_or_observations": 1457,
+        "subjects": 194,
+        "mean": 0.02007849468881553,
+        "mean_x": 5.4941372018116486
+      },
+      {
+        "lower": 6.5,
+        "upper": 9.0,
+        "pairs_or_observations": 1010,
+        "subjects": 189,
+        "mean": 0.08290913021433921,
+        "mean_x": 7.533089061132871
+      },
+      {
+        "lower": 9.0,
+        "upper": 15.0,
+        "pairs_or_observations": 419,
+        "subjects": 138,
+        "mean": -0.15337493720729653,
+        "mean_x": 9.609044758454106
+      }
+    ],
+    "AR1": [
+      {
+        "lower": 0.0,
+        "upper": 1.5,
+        "pairs_or_observations": 1566,
+        "subjects": 247,
+        "mean": -0.09148721571858033,
+        "mean_x": 0.9985655106443265
+      },
+      {
+        "lower": 1.5,
+        "upper": 2.5,
+        "pairs_or_observations": 1319,
+        "subjects": 221,
+        "mean": 0.050810699241680635,
+        "mean_x": 2.00045755584285
+      },
+      {
+        "lower": 2.5,
+        "upper": 4.5,
+        "pairs_or_observations": 2077,
+        "subjects": 210,
+        "mean": 0.08932263481327005,
+        "mean_x": 3.4454264005123423
+      },
+      {
+        "lower": 4.5,
+        "upper": 6.5,
+        "pairs_or_observations": 1457,
+        "subjects": 194,
+        "mean": 0.12858107769927957,
+        "mean_x": 5.4941372018116486
+      },
+      {
+        "lower": 6.5,
+        "upper": 9.0,
+        "pairs_or_observations": 1010,
+        "subjects": 189,
+        "mean": 0.171742516144594,
+        "mean_x": 7.533089061132871
+      },
+      {
+        "lower": 9.0,
+        "upper": 15.0,
+        "pairs_or_observations": 419,
+        "subjects": 138,
+        "mean": 0.07216654607170468,
+        "mean_x": 9.609044758454106
+      }
+    ],
+    "CTAR1": [
+      {
+        "lower": 0.0,
+        "upper": 1.5,
+        "pairs_or_observations": 1566,
+        "subjects": 247,
+        "mean": -0.4919217656633205,
+        "mean_x": 0.9985655106443265
+      },
+      {
+        "lower": 1.5,
+        "upper": 2.5,
+        "pairs_or_observations": 1319,
+        "subjects": 221,
+        "mean": -0.10061172896268955,
+        "mean_x": 2.00045755584285
+      },
+      {
+        "lower": 2.5,
+        "upper": 4.5,
+        "pairs_or_observations": 2077,
+        "subjects": 210,
+        "mean": -0.01832926812446167,
+        "mean_x": 3.4454264005123423
+      },
+      {
+        "lower": 4.5,
+        "upper": 6.5,
+        "pairs_or_observations": 1457,
+        "subjects": 194,
+        "mean": 0.0726309241641564,
+        "mean_x": 5.4941372018116486
+      },
+      {
+        "lower": 6.5,
+        "upper": 9.0,
+        "pairs_or_observations": 1010,
+        "subjects": 189,
+        "mean": 0.14534927618717514,
+        "mean_x": 7.533089061132871
+      },
+      {
+        "lower": 9.0,
+        "upper": 15.0,
+        "pairs_or_observations": 419,
+        "subjects": 138,
+        "mean": -0.10124017293943861,
+        "mean_x": 9.609044758454106
+      }
+    ]
+  },
+  "height_change_cluster_influence": {
+    "IND": {
+      "max_absolute_one_step_cluster_contribution_in_robust_se": 0.23635635906944039,
+      "note": "Linearized score contribution, not an exact deletion refit or significance test."
+    },
+    "EX": {
+      "max_absolute_one_step_cluster_contribution_in_robust_se": 0.2905593866912183,
+      "note": "Linearized score contribution, not an exact deletion refit or significance test."
+    },
+    "AR1": {
+      "max_absolute_one_step_cluster_contribution_in_robust_se": 0.4115390556696873,
+      "note": "Linearized score contribution, not an exact deletion refit or significance test."
+    },
+    "CTAR1": {
+      "max_absolute_one_step_cluster_contribution_in_robust_se": 0.29413559754459717,
+      "note": "Linearized score contribution, not an exact deletion refit or significance test."
+    }
+  },
+  "kernel_algebra_checks": {
+    "random_cases": 30,
+    "minimum_eigenvalue": 0.012247498252122117
+  },
+  "limitations": [
+    "Descriptive same-data residual audit; no outer validation or final selection.",
+    "Projection parameters differ from joint-GEE nuisance estimates.",
+    "Binned quantities are mean Pearson residual products, not ordinary sample correlations.",
+    "Do not center within subject: that would remove persistent between-subject components.",
+    "No common planned visit slots supplied; discrete AR uses observed occasion order here.",
+    "More flexible kernels can reduce in-sample discrepancy without improving inference or prediction."
+  ],
+  "seconds": 9.599209899781272
+}

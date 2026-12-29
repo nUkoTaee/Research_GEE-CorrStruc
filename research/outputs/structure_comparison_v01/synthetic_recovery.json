@@ -1,0 +1,2273 @@
+{
+  "seed": 571024,
+  "independent_replicates_per_cell": 24,
+  "subjects_per_replicate": 100,
+  "schedules_years": {
+    "annual": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0
+    ],
+    "close_pairs": [
+      0.0,
+      0.1,
+      2.45,
+      2.55,
+      4.9,
+      5.0
+    ]
+  },
+  "beta": [
+    1.0,
+    0.4,
+    -0.3,
+    0.25
+  ],
+  "true_kernels": {
+    "CTAR1": {
+      "persistent": 0.0,
+      "transient": 1.0,
+      "independent": 0.0,
+      "rate": 0.5,
+      "rate_unit": "per_year",
+      "boundary": []
+    },
+    "RI_CT": {
+      "persistent": 0.4,
+      "transient": 0.6,
+      "independent": 0.0,
+      "rate": 0.5,
+      "rate_unit": "per_year",
+      "boundary": []
+    },
+    "CT_nugget": {
+      "persistent": 0.0,
+      "transient": 0.8,
+      "independent": 0.19999999999999996,
+      "rate": 0.5,
+      "rate_unit": "per_year",
+      "boundary": []
+    },
+    "RI_CT_nugget": {
+      "persistent": 0.4,
+      "transient": 0.4,
+      "independent": 0.19999999999999996,
+      "rate": 0.5,
+      "rate_unit": "per_year",
+      "boundary": []
+    }
+  },
+  "method": [
+    "Exploratory Gaussian simulation, separate from the main study. No cohort observations used.",
+    "Independent SeedSequence substreams by truth, schedule, then repetition. Models share each dataset.",
+    "Six visits over five years. Close pairs change both the shortest gap and the distribution of other lags.",
+    "X = (1, cluster exposure, t/5-0.5, visit covariate). Independent standard normal random covariates.",
+    "Unit marginal variance. True off-diagonals a+b*exp(-0.5*gap_years), diagonal 1.",
+    "Common IND Pearson product projection, then fixed-correlation Gaussian GLS as in compare_structures.py.",
+    "Correlation MSE averages squared errors against the true off-diagonal over pairs then subjects at scheduled times.",
+    "Excess MSE is exact new-subject marginal mean error integrated over covariates and visits, excluding unit noise.",
+    "Boundary rates use successful fits. Each loss uses all its own successes. Differences use paired successes only.",
+    "MCSE is the empirical sample SD across independent replicates divided by sqrt(n). Only 24 replicates per cell.",
+    "Independent weights include the uncorrelated diagonal remainder, not necessarily instrument noise.",
+    "Annual AR1 and CTAR1 reduce to the same candidate, providing a numerical check."
+  ],
+  "cells": {
+    "CTAR1": {
+      "annual": {
+        "IND": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 1.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.17156458457892051,
+            "mcse": 0.0,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.16995745787089725,
+              "mcse": 0.0004042595183883834
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.011401139699335395,
+            "mcse": 0.002122161479017213,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0021334636781998885,
+              "mcse": 0.0008110106247336666
+            }
+          }
+        },
+        "EX": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.3487168612945859,
+            "mcse": 0.006795885051431705
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.6512831387054142,
+            "mcse": 0.006795885051431701
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.03728093960410492,
+            "mcse": 0.0003566423855321533,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.03567381289608163,
+              "mcse": 0.00010071249911184037
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.011004182933507257,
+            "mcse": 0.00201371624481628,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0017365069123717514,
+              "mcse": 0.0008063820104055023
+            }
+          }
+        },
+        "AR1": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0016071267080232845,
+            "mcse": 0.00040425951838838345,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.009267676021135506,
+            "mcse": 0.0015183958317699004,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          }
+        },
+        "CTAR1": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0016071267080232845,
+            "mcse": 0.00040425951838838345,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.009267676021135506,
+            "mcse": 0.0015183958317699004,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          }
+        },
+        "RI_CT": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_persistent": 10
+          },
+          "boundary_rate": 0.4166666666666667,
+          "persistent": {
+            "n": 24,
+            "mean": 0.05301510313416367,
+            "mcse": 0.011217388826178776
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0020261222802719974,
+            "mcse": 0.0004457316569298919,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.00041899557224871274,
+              "mcse": 0.00013570238199527303
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.009304846797595266,
+            "mcse": 0.0015388839787682123,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 3.717077645976105e-05,
+              "mcse": 9.520527103874156e-05
+            }
+          }
+        },
+        "RI_CT_nugget": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_persistent": 13,
+            "zero_nugget": 18
+          },
+          "boundary_rate": 0.875,
+          "persistent": {
+            "n": 24,
+            "mean": 0.038601709734553825,
+            "mcse": 0.0105137078522285
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.022859074421765397,
+            "mcse": 0.010460350611840282
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0020838260303688077,
+            "mcse": 0.0004634376299496308,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.00047669932234552324,
+              "mcse": 0.00013711592870333772
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.009313875442459076,
+            "mcse": 0.0015385112280358036,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 4.619942132356861e-05,
+              "mcse": 9.521467915442268e-05
+            }
+          }
+        },
+        "CT_nugget": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_nugget": 10
+          },
+          "boundary_rate": 0.4166666666666667,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.06103644606613278,
+            "mcse": 0.014538525925651094
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0018438597953901546,
+            "mcse": 0.000437793367429046,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.00023673308736686985,
+              "mcse": 7.301788578072963e-05
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.009333960556932279,
+            "mcse": 0.0015356021706259444,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 6.628453579677287e-05,
+              "mcse": 8.980832457232567e-05
+            }
+          }
+        }
+      },
+      "close_pairs": {
+        "IND": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 1.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.22909660778191476,
+            "mcse": 0.0,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.2267075580073125,
+              "mcse": 0.0005316710992403736
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.012973494862745733,
+            "mcse": 0.0015372858612830802,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.001116522653076329,
+              "mcse": 0.0005495658181703059
+            }
+          }
+        },
+        "EX": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.3787375657284599,
+            "mcse": 0.008652445628635584
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.62126243427154,
+            "mcse": 0.00865244562863559
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0939640852756719,
+            "mcse": 0.00042792102140897187,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.09157503550106962,
+              "mcse": 0.00015225624917564496
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.01240471701757215,
+            "mcse": 0.001497949452202627,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0005477448079027453,
+              "mcse": 0.0003940937100859949
+            }
+          }
+        },
+        "AR1": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.04082024806671577,
+            "mcse": 0.00043827313271126866,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.03843119829211347,
+              "mcse": 0.00012072513903241708
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.012679525098894273,
+            "mcse": 0.0014526562159514816,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0008225528892248692,
+              "mcse": 0.0002685414938611303
+            }
+          }
+        },
+        "CTAR1": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.002389049774602293,
+            "mcse": 0.0005316710992403739,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.011856972209669405,
+            "mcse": 0.0014444447973071851,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          }
+        },
+        "RI_CT": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_persistent": 6
+          },
+          "boundary_rate": 0.25,
+          "persistent": {
+            "n": 24,
+            "mean": 0.07187123700270875,
+            "mcse": 0.015930948609899492
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0031142648991504458,
+            "mcse": 0.0007261468448074099,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0007252151245481531,
+              "mcse": 0.00028039279312231557
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.01178142470440604,
+            "mcse": 0.0014431788608908554,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -7.554750526336401e-05,
+              "mcse": 8.337816087027305e-05
+            }
+          }
+        },
+        "RI_CT_nugget": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_nugget": 10,
+            "zero_persistent": 6
+          },
+          "boundary_rate": 0.625,
+          "persistent": {
+            "n": 24,
+            "mean": 0.07116874554013103,
+            "mcse": 0.015944246400551185
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.004756203496191626,
+            "mcse": 0.0012183925072616097
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.003120470284009137,
+            "mcse": 0.0007255520602327673,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.000731420509406844,
+              "mcse": 0.0002797926817187464
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.011781002994828387,
+            "mcse": 0.001441735127106191,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -7.596921484101763e-05,
+              "mcse": 8.675739537799664e-05
+            }
+          }
+        },
+        "CT_nugget": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_nugget": 4
+          },
+          "boundary_rate": 0.16666666666666666,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.014409939974888144,
+            "mcse": 0.002950926986002737
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.002475079326788034,
+            "mcse": 0.000557617952968354,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 8.602955218574082e-05,
+              "mcse": 4.1679911460720563e-05
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.011859701728592876,
+            "mcse": 0.0014392351497154875,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 2.7295189234704718e-06,
+              "mcse": 3.104996264092497e-05
+            }
+          }
+        }
+      }
+    },
+    "RI_CT": {
+      "annual": {
+        "IND": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 1.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.39860539792973465,
+            "mcse": 1.1574875172619392e-17,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.394060805524249,
+              "mcse": 0.000893881715581265
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.016856592723209708,
+            "mcse": 0.002846626849254068,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0024705582472572332,
+              "mcse": 0.0011854417250653775
+            }
+          }
+        },
+        "EX": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.6137182068149042,
+            "mcse": 0.009423924926335755
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.38628179318509576,
+            "mcse": 0.009423924926335757
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.014995394053472394,
+            "mcse": 0.0007563931428136651,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.010450801647986735,
+              "mcse": 0.00015641970593128238
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.015262939561676259,
+            "mcse": 0.0025853825170073265,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0008769050857237874,
+              "mcse": 0.0008611497157377328
+            }
+          }
+        },
+        "AR1": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.004544592405485662,
+            "mcse": 0.0008938817155812645,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.014386034475952476,
+            "mcse": 0.0022010542449521003,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          }
+        },
+        "CTAR1": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.004544592405485662,
+            "mcse": 0.0008938817155812645,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.014386034475952476,
+            "mcse": 0.0022010542449521003,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          }
+        },
+        "RI_CT": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.38866150341076117,
+            "mcse": 0.025767750988891544
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0027792363840038075,
+            "mcse": 0.0008217201966942884,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.0017653560214818537,
+              "mcse": 0.00012728526256966825
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.014345175986310174,
+            "mcse": 0.0023104738071430078,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -4.085848964230141e-05,
+              "mcse": 0.0003988436585573726
+            }
+          }
+        },
+        "RI_CT_nugget": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_nugget": 18,
+            "zero_persistent": 1
+          },
+          "boundary_rate": 0.7916666666666666,
+          "persistent": {
+            "n": 24,
+            "mean": 0.3756557500669609,
+            "mcse": 0.0284347591140045
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.012347699080643154,
+            "mcse": 0.00504010586028493
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0027723828738839703,
+            "mcse": 0.0008227507909330661,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.0017722095316016907,
+              "mcse": 0.00012323132726893001
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.014348064251685133,
+            "mcse": 0.002308185188996275,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -3.797022426734162e-05,
+              "mcse": 0.0003977643089969068
+            }
+          }
+        },
+        "CT_nugget": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.1312818267574493,
+            "mcse": 0.011832999462116633
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.003172432533780653,
+            "mcse": 0.0008344130968632248,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.0013721598717050078,
+              "mcse": 0.00011739524292230269
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.014341671912134096,
+            "mcse": 0.0022711743676331942,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -4.436256381837857e-05,
+              "mcse": 0.0002897527609768709
+            }
+          }
+        }
+      },
+      "close_pairs": {
+        "IND": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 1.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.4200942698583592,
+            "mcse": 0.0,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.4151245245872211,
+              "mcse": 0.000628815186690355
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.018885541552550872,
+            "mcse": 0.0032280920842572784,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0008457220163267092,
+              "mcse": 0.0009057515657152824
+            }
+          }
+        },
+        "EX": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.6210834930490479,
+            "mcse": 0.009786074880545783
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.37891650695095214,
+            "mcse": 0.009786074880545783
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.035383492925196415,
+            "mcse": 0.0005009201150868105,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0304137476540583,
+              "mcse": 0.0001472504820325446
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.017517692904116974,
+            "mcse": 0.003079959557635416,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.0005221266321071872,
+              "mcse": 0.0009456150752366211
+            }
+          }
+        },
+        "AR1": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.017298559825939596,
+            "mcse": 0.0005757248298641548,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.012328814554801485,
+              "mcse": 6.048622226085028e-05
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.01852024500140247,
+            "mcse": 0.003558380236211867,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0004804254651783102,
+              "mcse": 0.00022617143149868588
+            }
+          }
+        },
+        "CTAR1": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.004969745271138109,
+            "mcse": 0.0006288151866903552,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.018039819536224164,
+            "mcse": 0.003587813059858189,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          }
+        },
+        "RI_CT": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_persistent": 3
+          },
+          "boundary_rate": 0.125,
+          "persistent": {
+            "n": 24,
+            "mean": 0.35039344110107146,
+            "mcse": 0.03436631693853892
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0032356935435572417,
+            "mcse": 0.000628284706094341,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.0017340517275808668,
+              "mcse": 0.00016938466164769466
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.017945845003461178,
+            "mcse": 0.0035753066389695204,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -9.397453276298295e-05,
+              "mcse": 0.0002585897894219685
+            }
+          }
+        },
+        "RI_CT_nugget": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_nugget": 6,
+            "zero_persistent": 3
+          },
+          "boundary_rate": 0.3333333333333333,
+          "persistent": {
+            "n": 24,
+            "mean": 0.34611981896345934,
+            "mcse": 0.034614486481201405
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.008801186973778031,
+            "mcse": 0.001494688225907604
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0032292796498162406,
+            "mcse": 0.0006310267488407438,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.001740465621321868,
+              "mcse": 0.0001593177754327838
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.01783785275501242,
+            "mcse": 0.003531927420805138,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.00020196678121174355,
+              "mcse": 0.00026401046729630784
+            }
+          }
+        },
+        "CT_nugget": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_nugget": 1
+          },
+          "boundary_rate": 0.041666666666666664,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.05184535084562055,
+            "mcse": 0.004514417817962079
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.00463682644402965,
+            "mcse": 0.0006209477850730371,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.0003329188271084583,
+              "mcse": 3.4186813859985306e-05
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.01789758306928183,
+            "mcse": 0.003545592423375819,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.00014223646694233168,
+              "mcse": 0.00013343880956785619
+            }
+          }
+        }
+      }
+    },
+    "CT_nugget": {
+      "annual": {
+        "IND": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 1.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.10980133413050909,
+            "mcse": 0.0,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.10625430576138784,
+              "mcse": 0.0006932370761253338
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.012644234681381308,
+            "mcse": 0.0017487781373741135,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0002811995437823005,
+              "mcse": 0.00045094307951487416
+            }
+          }
+        },
+        "EX": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.2916471269088247,
+            "mcse": 0.010200955530510121
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.7083528730911753,
+            "mcse": 0.010200955530510121
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.02533440168954794,
+            "mcse": 0.0006462338001729103,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.021787373320426694,
+              "mcse": 0.00010217012356835647
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.01291700496018064,
+            "mcse": 0.0017713614191792095,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0005539698225816324,
+              "mcse": 0.0004330772230188069
+            }
+          }
+        },
+        "AR1": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.003547028369121243,
+            "mcse": 0.0006932370761253339,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.012363035137599005,
+            "mcse": 0.001700649756674845,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          }
+        },
+        "CTAR1": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.003547028369121243,
+            "mcse": 0.0006932370761253339,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.012363035137599005,
+            "mcse": 0.001700649756674845,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          }
+        },
+        "RI_CT": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_persistent": 2
+          },
+          "boundary_rate": 0.08333333333333333,
+          "persistent": {
+            "n": 24,
+            "mean": 0.09110873446929464,
+            "mcse": 0.01315948237040886
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0031294185611271444,
+            "mcse": 0.0006723571715951909,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.00041760980799409887,
+              "mcse": 0.00011144832690782096
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.012348992269037082,
+            "mcse": 0.001686503169518742,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -1.4042868561925677e-05,
+              "mcse": 9.672910745230022e-05
+            }
+          }
+        },
+        "RI_CT_nugget": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_persistent": 12,
+            "zero_nugget": 3
+          },
+          "boundary_rate": 0.625,
+          "persistent": {
+            "n": 24,
+            "mean": 0.04690222324176866,
+            "mcse": 0.013153426436728555
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.1492364918122031,
+            "mcse": 0.021671217388291628
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0028456849582896826,
+            "mcse": 0.0006646525204552861,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.0007013434108315607,
+              "mcse": 0.00012118590596731869
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.01241049789574813,
+            "mcse": 0.0016968007938242533,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 4.746275814912274e-05,
+              "mcse": 0.00011465838971279991
+            }
+          }
+        },
+        "CT_nugget": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_nugget": 1
+          },
+          "boundary_rate": 0.041666666666666664,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.22409555979389442,
+            "mcse": 0.019368119249274732
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.002700758908489477,
+            "mcse": 0.0006716745952933887,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.0008462694606317656,
+              "mcse": 0.00010526768136365039
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.012409921498097692,
+            "mcse": 0.0016777856634410738,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 4.688636049868398e-05,
+              "mcse": 0.00012279717877660532
+            }
+          }
+        }
+      },
+      "close_pairs": {
+        "IND": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 1.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.14662182898042547,
+            "mcse": 0.0,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.13814571740892764,
+              "mcse": 0.0004330233742120835
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.012859504144824735,
+            "mcse": 0.002105271668613965,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0014853490361943957,
+              "mcse": 0.0005989581064250653
+            }
+          }
+        },
+        "EX": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.30047855187982825,
+            "mcse": 0.008258591256471451
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.6995214481201719,
+            "mcse": 0.008258591256471451
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.06057506383834336,
+            "mcse": 0.000331471908783663,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.05209895226684552,
+              "mcse": 0.00026386516069140453
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.012464532181368221,
+            "mcse": 0.0020821359135757326,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0010903770727378845,
+              "mcse": 0.0005769679891627441
+            }
+          }
+        },
+        "AR1": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.02455950345677151,
+            "mcse": 0.00032891065025144055,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.016083391885273673,
+              "mcse": 0.00013730693538352844
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.011934302346901564,
+            "mcse": 0.001945734863483073,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0005601472382712255,
+              "mcse": 0.0005112058551738895
+            }
+          }
+        },
+        "CTAR1": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.008476111571497842,
+            "mcse": 0.00043302337421208324,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.011374155108630338,
+            "mcse": 0.0018729463587881137,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          }
+        },
+        "RI_CT": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_persistent": 5
+          },
+          "boundary_rate": 0.20833333333333334,
+          "persistent": {
+            "n": 24,
+            "mean": 0.14136028849686874,
+            "mcse": 0.018124434796969183
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.007133806789516872,
+            "mcse": 0.00045935862799924103,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.0013423047819809686,
+              "mcse": 0.0002487587049574865
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.01151237780993074,
+            "mcse": 0.0019298775707959244,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0001382227013004035,
+              "mcse": 0.00022411440458284677
+            }
+          }
+        },
+        "RI_CT_nugget": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_persistent": 9,
+            "zero_nugget": 3
+          },
+          "boundary_rate": 0.5,
+          "persistent": {
+            "n": 24,
+            "mean": 0.07753521678938026,
+            "mcse": 0.01691280111427795
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.16514103864394528,
+            "mcse": 0.01407077208478457
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.00310628597966563,
+            "mcse": 0.00045897168655221755,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.005369825591832211,
+              "mcse": 0.0003957258833055008
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.011516455062008775,
+            "mcse": 0.001954368934325987,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.000142299953378438,
+              "mcse": 0.00023694355623838715
+            }
+          }
+        },
+        "CT_nugget": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.20402163903730294,
+            "mcse": 0.003995942861872554
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0018079285538619885,
+            "mcse": 0.00038810673784633274,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.006668183017635852,
+              "mcse": 8.191526721484941e-05
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.011357483870574137,
+            "mcse": 0.001928187705716589,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -1.667123805619916e-05,
+              "mcse": 0.00020211546225505053
+            }
+          }
+        }
+      }
+    },
+    "RI_CT_nugget": {
+      "annual": {
+        "IND": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 1.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.30534509852017616,
+            "mcse": 0.0,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.29414685792763245,
+              "mcse": 0.0004900640895578971
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.01380892145036996,
+            "mcse": 0.0021067261602444056,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0005143028806575464,
+              "mcse": 0.0007701571355932529
+            }
+          }
+        },
+        "EX": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.5389322821975288,
+            "mcse": 0.008509733381250412
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.4610677178024712,
+            "mcse": 0.008509733381250412
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.007469598603146652,
+            "mcse": 0.0004625398402138262,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.0037286419893970565,
+              "mcse": 8.521983806051564e-05
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.013343499112909307,
+            "mcse": 0.0021262942925950132,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 4.888054319689168e-05,
+              "mcse": 0.0008342320804936145
+            }
+          }
+        },
+        "AR1": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.011198240592543712,
+            "mcse": 0.0004900640895578988,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.013294618569712415,
+            "mcse": 0.0018457983039603795,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          }
+        },
+        "CTAR1": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.011198240592543712,
+            "mcse": 0.0004900640895578988,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.013294618569712415,
+            "mcse": 0.0018457983039603795,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          }
+        },
+        "RI_CT": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.44254816201945374,
+            "mcse": 0.009133422443614939
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0022256614048429563,
+            "mcse": 0.0005062095233094181,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.008972579187700752,
+              "mcse": 0.00014661957172977777
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.01321175523216304,
+            "mcse": 0.0019660983408868364,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -8.286333754937557e-05,
+              "mcse": 0.0005183508136687201
+            }
+          }
+        },
+        "RI_CT_nugget": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_persistent": 5,
+            "zero_nugget": 3
+          },
+          "boundary_rate": 0.3333333333333333,
+          "persistent": {
+            "n": 24,
+            "mean": 0.3050523600808955,
+            "mcse": 0.036692438844764606
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.171660654944366,
+            "mcse": 0.02088661157139016
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0020556922002414116,
+            "mcse": 0.0004949855283162089,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.009142548392302297,
+              "mcse": 0.00011803758895733698
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.013274050126978873,
+            "mcse": 0.001972566606178886,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -2.0568442733543037e-05,
+              "mcse": 0.0005178373043552398
+            }
+          }
+        },
+        "CT_nugget": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.299501158838962,
+            "mcse": 0.011737290727599235
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.002195277159870258,
+            "mcse": 0.0004885949824325977,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.00900296343267345,
+              "mcse": 0.00011824146870121239
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.013026152901201732,
+            "mcse": 0.0019603661701421997,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.0002684656685106832,
+              "mcse": 0.0005181569121825265
+            }
+          }
+        }
+      },
+      "close_pairs": {
+        "IND": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 1.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.3150684512830195,
+            "mcse": 0.0,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.2989632171412839,
+              "mcse": 0.0010588698790872668
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.01901280997626833,
+            "mcse": 0.004398634316039281,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0011142595469612597,
+              "mcse": 0.0006470375505864907
+            }
+          }
+        },
+        "EX": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.5272221756814574,
+            "mcse": 0.011084723396294481
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.4727778243185427,
+            "mcse": 0.01108472339629448
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.01800507753784732,
+            "mcse": 0.0009263589759670434,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.00189984339611168,
+              "mcse": 0.00016419633331878625
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.018248103481128455,
+            "mcse": 0.004266360985969949,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0003495530518213854,
+              "mcse": 0.0005938040426114247
+            }
+          }
+        },
+        "AR1": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.016386276488904672,
+            "mcse": 0.001034589221681244,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.00028104234716903577,
+              "mcse": 7.525691714477737e-05
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.018468601298989924,
+            "mcse": 0.004484787987235778,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0005700508696828566,
+              "mcse": 0.00048652538732502006
+            }
+          }
+        },
+        "CTAR1": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.016105234141735637,
+            "mcse": 0.001058869879087268,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.017898550429307068,
+            "mcse": 0.0044678756246589535,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0,
+              "mcse": 0.0
+            }
+          }
+        },
+        "RI_CT": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.45767250600619364,
+            "mcse": 0.01590767466500095
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.005116011337246379,
+            "mcse": 0.0010224375883875815,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.01098922280448926,
+              "mcse": 0.0003252430089440157
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.018004203326840135,
+            "mcse": 0.004267563980237515,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": 0.0001056528975330664,
+              "mcse": 0.000563605579177666
+            }
+          }
+        },
+        "RI_CT_nugget": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {
+            "zero_persistent": 2,
+            "zero_nugget": 1
+          },
+          "boundary_rate": 0.125,
+          "persistent": {
+            "n": 24,
+            "mean": 0.3245828186677037,
+            "mcse": 0.031329956093883234
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.19735386792913293,
+            "mcse": 0.011748173390840567
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.004059544137159543,
+            "mcse": 0.0009782997712221104,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.012045690004576094,
+              "mcse": 0.00012613961105772264
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.01775061511796259,
+            "mcse": 0.0042801869223468665,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.00014793531134448047,
+              "mcse": 0.0005080673112803864
+            }
+          }
+        },
+        "CT_nugget": {
+          "attempted": 24,
+          "successful": 24,
+          "failed": 0,
+          "failures": {},
+          "boundary_counts": {},
+          "boundary_rate": 0.0,
+          "persistent": {
+            "n": 24,
+            "mean": 0.0,
+            "mcse": 0.0
+          },
+          "independent": {
+            "n": 24,
+            "mean": 0.24946878069031034,
+            "mcse": 0.006561306656905024
+          },
+          "correlation_mse": {
+            "n": 24,
+            "mean": 0.0048318221653365296,
+            "mcse": 0.0010220558333235285,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.011273411976399106,
+              "mcse": 6.208613895219883e-05
+            }
+          },
+          "excess_mse": {
+            "n": 24,
+            "mean": 0.01731764862200875,
+            "mcse": 0.00419608817525569,
+            "minus_CTAR1": {
+              "n": 24,
+              "mean": -0.0005809018072983166,
+              "mcse": 0.00043264989222672106
+            }
+          }
+        }
+      }
+    }
+  }
+}

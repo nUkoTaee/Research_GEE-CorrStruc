@@ -1,0 +1,576 @@
+---
+title: "GEE_PMSE_7.10"
+output: html_document
+date: "2025-10-07"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+ 
+```{r}
+# ==========================================================
+# PMSE for GEE: BOOT / BOOT2 / BCV (Pan & Connett, 2002)
+# Dataset columns seen: id, time, fev1, smoke, months_since_quit,
+#                       trt, age, height, female, fev1_base, ...
+# ==========================================================
+suppressPackageStartupMessages({
+  library(geepack)
+  library(dplyr)
+  library(tidyr)
+  library(purrr)
+  library(boot)   # for balanced bootstrap
+})
+
+# ---- 0) I/O ----
+infile <- "fev1_sim_no_missing.csv"  # 放到工作目录下
+dat <- read.csv(infile, stringsAsFactors = FALSE)
+dat <- dat %>% arrange(id, time)
+
+# 访视年按论文口径作为分类变量
+dat <- dat %>% mutate(time_factor = factor(time))
+
+# ---- Helper: left-hand side variable from a formula ----
+lhs_var <- function(formula) all.vars(formula[[2]])[1]
+
+# ---- Balanced cluster bootstrap counts: B x Nsubj ----
+# ---- 替换此函数：生成 B x N 的“平衡自助”计数矩阵 ----
+# 性质：
+# 1) 每行（一次自助）计数和为 N
+# 2) 每列（某个受试者）跨 B 行的计数和为 B
+balanced_cluster_counts <- function(N, B = 25, seed = 123) {
+  set.seed(seed)
+  # 构造长度 N*B 的索引池：每个 id 出现 B 次
+  pool <- rep(seq_len(N), times = B)
+  pool <- sample(pool, length(pool), replace = FALSE)
+  # 按列切成矩阵：N 行 × B 列；每列就是该轮抽到的 N 个 id（允许重复出现被计数）
+  M <- matrix(pool, nrow = N, ncol = B)
+  # 将每列转成计数（tabulate），得到 B x N 的计数矩阵
+  counts_list <- lapply(seq_len(B), function(j) {
+    tabulate(M[, j], nbins = N)
+  })
+  counts <- do.call(rbind, counts_list)
+  # 简单校验（可注释掉以提速）
+  # stopifnot(all(rowSums(counts) == N))
+  # stopifnot(all(colSums(counts) == B))
+  counts
+}
+
+
+# ---- Materialize a bootstrap training set from counts (cluster-level) ----
+materialize_boot_train <- function(data, id_vec, counts_row) {
+  stopifnot(length(counts_row) == length(id_vec))
+  pieces <- vector("list", length(id_vec))
+  idx <- 0L
+  for (j in seq_along(id_vec)) {
+    k <- counts_row[j]
+    if (k > 0) {
+      di <- data[data$id == id_vec[j], , drop = FALSE]
+      reps <- dplyr::bind_rows(replicate(k, di, simplify = FALSE))
+      # 给复制的集群一个唯一 id（避免 geeglm 把它们合并）
+      reps$id <- paste0(reps$id, ".", seq_len(k))
+      idx <- idx + 1L
+      pieces[[idx]] <- reps
+    }
+  }
+  dplyr::bind_rows(pieces[seq_len(idx)])
+}
+
+# ---- Fit and compute squared-error loss on a test set (MSE / Brier) ----
+fit_and_L <- function(train_df, test_df, formula, family, corstr) {
+  fam <- if (family == "gaussian") gaussian() else binomial()
+  fit <- try(geeglm(formula = formula, id = id, data = train_df,
+                    family = fam, corstr = corstr, std.err = "san.se"),
+             silent = TRUE)
+  if (inherits(fit, "try-error")) return(NA_real_)
+  mu <- as.numeric(predict(fit, newdata = test_df, type = "response"))
+  y  <- test_df[[lhs_var(formula)]]
+  mean((y - mu)^2)
+}
+
+# ---- PMSE estimators: BOOT / BOOT2 / BCV ----
+pmse_bootstrap_suite <- function(data, formula,
+                                 family = c("gaussian","binomial"),
+                                 corstr = c("independence","exchangeable","ar1"),
+                                 B = 25, seed = 20251007) {
+  family <- match.arg(family)
+  corstr <- match.arg(corstr)
+
+  data <- data %>% arrange(id, time)
+  ids   <- unique(data$id)
+  Nsubj <- length(ids)
+  C     <- balanced_cluster_counts(Nsubj, B = B, seed = seed) # B x Nsubj
+
+  # Apparent error L(V|V,R) for BOOT2
+  fam <- if (family == "gaussian") gaussian() else binomial()
+  fit_app <- try(geeglm(formula, id = id, data = data,
+                        family = fam, corstr = corstr, std.err = "san.se"),
+                 silent = TRUE)
+  app_err <- if (inherits(fit_app, "try-error")) NA_real_ else {
+    mu_app <- as.numeric(predict(fit_app, newdata = data, type = "response"))
+    mean((data[[lhs_var(formula)]] - mu_app)^2)
+  }
+
+  boot_vals <- numeric(B)  # L(V|V*,R)
+  optimism  <- numeric(B)  # L(V|V*,R) - L(V*|V*,R)
+  bcv_num <- 0.0; bcv_den <- 0L
+
+  for (b in seq_len(B)) {
+    cnts <- C[b, ]
+    train_df <- materialize_boot_train(data, ids, cnts)
+
+    # BOOT: E* L(V | V*, R)
+    lv_vstar <- fit_and_L(train_df, data, formula, family, corstr)
+    boot_vals[b] <- lv_vstar
+
+    # BOOT2 optimism component
+    lvstar_vstar <- fit_and_L(train_df, train_df, formula, family, corstr)
+    optimism[b]  <- lv_vstar - lvstar_vstar
+
+    # BCV: E* L(V~ | V*, R) using OOB subjects only
+    oob_ids <- ids[cnts == 0]
+    if (length(oob_ids) > 0) {
+      test_oob <- data %>% dplyr::filter(id %in% oob_ids)
+      val <- fit_and_L(train_df, test_oob, formula, family, corstr)
+      if (!is.na(val)) {
+        bcv_num <- bcv_num + val * nrow(test_oob)   # weighted by #obs
+        bcv_den <- bcv_den + nrow(test_oob)
+      }
+    }
+  }
+
+  BOOT  <- mean(boot_vals, na.rm = TRUE)
+  BOOT2 <- if (is.na(app_err)) NA_real_ else app_err + mean(optimism, na.rm = TRUE)
+  BCV   <- if (bcv_den > 0) bcv_num / bcv_den else NA_real_
+
+  data.frame(corstr = corstr, B = B, BOOT = BOOT, BOOT2 = BOOT2, BCV = BCV)
+}
+
+# ---- Grid: compare Ind / EX / AR1 under one mean model ----
+pmse_select_grid <- function(data, formula, family = c("gaussian","binomial"),
+                             corset = c("independence","exchangeable","ar1"),
+                             B = 25, seed = 20251007) {
+  family <- match.arg(family)
+  purrr::map_df(corset, function(cs) {
+    pmse_bootstrap_suite(data, formula, family, corstr = cs, B = B, seed = seed)
+  }) %>%
+    mutate(rank_BOOT  = rank(BOOT,  ties.method = "first"),
+           rank_BOOT2 = rank(BOOT2, ties.method = "first"),
+           rank_BCV   = rank(BCV,   ties.method = "first")) %>%
+    arrange(BOOT)
+}
+
+# ==========================================================
+# 1) Define mean models (align with your columns & paper)
+#    time as factor (paper treated year as categorical);
+#    include current smoking, treatment, baseline FEV1, age, sex, height.
+#    Use months_since_quit as the cumulative term to probe mean mis-specification.
+# ==========================================================
+form_M0 <- fev1 ~ time_factor + smoke + trt + fev1_base + age + female + height
+form_M1 <- update(form_M0, . ~ . + months_since_quit)
+form_M2 <- update(form_M0, . ~ . + log1p(months_since_quit))  # smoothed cumulative
+
+corset <- c("independence","exchangeable","ar1")
+B_boot <- 25  # Pan & Connett used ~25; increase to 100/200 for robustness later
+set.seed(20251007)
+
+# ==========================================================
+# 2) Run PMSE grid for each mean model (Gaussian FEV1)
+# ==========================================================
+res_M0 <- pmse_select_grid(dat, formula = form_M0, family = "gaussian",
+                           corset = corset, B = B_boot, seed = 20251007)
+res_M1 <- pmse_select_grid(dat, formula = form_M1, family = "gaussian",
+                           corset = corset, B = B_boot, seed = 20251007)
+res_M2 <- pmse_select_grid(dat, formula = form_M2, family = "gaussian",
+                           corset = corset, B = B_boot, seed = 20251007)
+
+# ==========================================================
+# 3) Save tables
+# ==========================================================
+write.csv(res_M0, "PMSE_grid_FEV1_M0.csv", row.names = FALSE)
+write.csv(res_M1, "PMSE_grid_FEV1_M1.csv", row.names = FALSE)
+write.csv(res_M2, "PMSE_grid_FEV1_M2.csv", row.names = FALSE)
+
+# Top choice per criterion (for a quick peek)
+list(
+  M0 = res_M0[which.min(res_M0$BOOT), c("corstr","BOOT","BOOT2","BCV")],
+  M1 = res_M1[which.min(res_M1$BOOT), c("corstr","BOOT","BOOT2","BCV")],
+  M2 = res_M2[which.min(res_M2$BOOT), c("corstr","BOOT","BOOT2","BCV")]
+)
+
+```
+ 
+```{r}
+# ==== 0) Packages ====
+suppressPackageStartupMessages({
+  library(geepack)
+  library(dplyr)
+  library(tidyr)
+  library(purrr)
+  library(boot)       # 我们自写balanced函数，不依赖其 boot.array
+  # library(splines)  # 如用样条，请解注
+})
+
+# ==== 1) I/O ====
+infile <- "fev1_sim_no_missing.csv"
+dat <- read.csv(infile, stringsAsFactors = FALSE) %>%
+  arrange(id, time) %>%
+  mutate(
+    # 连续时间：标准化（推荐）
+    time_std = as.numeric(scale(time))
+    # 如选样条版本，注释掉上行并解注下一行：
+    # time_ns3 = splines::ns(time, df = 4)  # 需要 library(splines)
+  )
+
+# ==== 2) 小工具 ====
+lhs_var <- function(formula) all.vars(formula[[2]])[1]
+
+# 平衡自助：生成 B x N 的计数矩阵（每行一轮、每列一个受试者）
+balanced_cluster_counts <- function(N, B = 25, seed = 20251007) {
+  set.seed(seed)
+  pool <- rep(seq_len(N), times = B)     # 每个id出现B次
+  pool <- sample(pool, length(pool))     # 打乱
+  M <- matrix(pool, nrow = N, ncol = B)  # 每列N个id
+  counts_list <- lapply(seq_len(B), function(j) tabulate(M[, j], nbins = N))
+  counts <- do.call(rbind, counts_list)  # B x N
+  # 可开启校验：
+  # stopifnot(all(rowSums(counts) == N), all(colSums(counts) == B))
+  counts
+}
+
+materialize_boot_train <- function(data, id_vec, counts_row) {
+  stopifnot(length(counts_row) == length(id_vec))
+  pieces <- vector("list", length(id_vec)); idx <- 0L
+  for (j in seq_along(id_vec)) {
+    k <- counts_row[j]
+    if (k > 0) {
+      di <- data[data$id == id_vec[j], , drop = FALSE]
+      reps <- dplyr::bind_rows(replicate(k, di, simplify = FALSE))
+      reps$id <- paste0(reps$id, ".", seq_len(k))    # 新id避免合并
+      idx <- idx + 1L; pieces[[idx]] <- reps
+    }
+  }
+  dplyr::bind_rows(pieces[seq_len(idx)])
+}
+
+fit_and_L <- function(train_df, test_df, formula, family, corstr) {
+  fam <- if (family == "gaussian") gaussian() else binomial()
+  train_df <- droplevels(train_df)
+  test_df  <- droplevels(test_df)
+  fit <- try(geeglm(formula = formula, id = id, data = train_df,
+                    family = fam, corstr = corstr, std.err = "san.se"),
+             silent = TRUE)
+  if (inherits(fit, "try-error")) return(NA_real_)
+  mu <- as.numeric(predict(fit, newdata = test_df, type = "response"))
+  y  <- test_df[[lhs_var(formula)]]
+  mean((y - mu)^2)
+}
+
+pmse_bootstrap_suite <- function(data, formula,
+                                 family = c("gaussian","binomial"),
+                                 corstr = c("independence","exchangeable","ar1"),
+                                 B = 25, seed = 20251007) {
+  family <- match.arg(family); corstr <- match.arg(corstr)
+  data <- data %>% arrange(id, time)
+  ids <- unique(data$id); Nsubj <- length(ids)
+  C <- balanced_cluster_counts(Nsubj, B = B, seed = seed)
+
+  fam <- if (family == "gaussian") gaussian() else binomial()
+  fit_app <- try(geeglm(formula, id = id, data = data,
+                        family = fam, corstr = corstr, std.err = "san.se"),
+                 silent = TRUE)
+  app_err <- if (inherits(fit_app, "try-error")) NA_real_ else {
+    mu_app <- as.numeric(predict(fit_app, newdata = data, type = "response"))
+    mean((data[[lhs_var(formula)]] - mu_app)^2)
+  }
+
+  boot_vals <- numeric(B); optimism <- numeric(B)
+  bcv_num <- 0.0; bcv_den <- 0L
+
+  for (b in seq_len(B)) {
+    cnts <- C[b, ]
+    train_df <- materialize_boot_train(data, ids, cnts)
+
+    lv_vstar <- fit_and_L(train_df, data, formula, family, corstr)      # L(V | V*)
+    boot_vals[b] <- lv_vstar
+    lvstar_vstar <- fit_and_L(train_df, train_df, formula, family, corstr) # L(V* | V*)
+    optimism[b]  <- lv_vstar - lvstar_vstar
+
+    oob_ids <- ids[cnts == 0]
+    if (length(oob_ids) > 0) {
+      test_oob <- data %>% dplyr::filter(id %in% oob_ids)
+      val <- fit_and_L(train_df, test_oob, formula, family, corstr)
+      if (!is.na(val)) { bcv_num <- bcv_num + val * nrow(test_oob); bcv_den <- bcv_den + nrow(test_oob) }
+    }
+  }
+
+  BOOT  <- mean(boot_vals, na.rm = TRUE)
+  BOOT2 <- if (is.na(app_err)) NA_real_ else app_err + mean(optimism, na.rm = TRUE)
+  BCV   <- if (bcv_den > 0) bcv_num / bcv_den else NA_real_
+
+  data.frame(corstr = corstr, B = B, BOOT = BOOT, BOOT2 = BOOT2, BCV = BCV)
+}
+
+pmse_select_grid <- function(data, formula, family = c("gaussian","binomial"),
+                             corset = c("independence","exchangeable","ar1"),
+                             B = 25, seed = 20251007) {
+  family <- match.arg(family)
+  purrr::map_df(corset, function(cs) {
+    pmse_bootstrap_suite(data, formula, family, corstr = cs, B = B, seed = seed)
+  }) %>%
+    mutate(rank_BOOT  = rank(BOOT,  ties.method = "first"),
+           rank_BOOT2 = rank(BOOT2, ties.method = "first"),
+           rank_BCV   = rank(BCV,   ties.method = "first")) %>%
+    arrange(BOOT)
+}
+
+# ==== 3) 均值模型（连续时间方案 A） ====
+# 线性 + 二次项（推荐起步；若需更灵活，换成样条 ns(time, df=4)）
+form_M0 <- fev1 ~ time_std + I(time_std^2) + trt + smoke + fev1_base + age + female + height
+form_M1 <- update(form_M0, . ~ . + months_since_quit)          # 含累计戒烟时间（均值设对）
+form_M2 <- update(form_M0, . ~ . + log1p(months_since_quit))   # 平滑累计
+
+# # 样条版本（可选，替代上面3行）：
+# form_M0 <- fev1 ~ splines::ns(time, df = 4) + trt + smoke + fev1_base + age + female + height
+# form_M1 <- update(form_M0, . ~ . + months_since_quit)
+# form_M2 <- update(form_M0, . ~ . + log1p(months_since_quit))
+
+corset <- c("independence","exchangeable","ar1")
+B_boot <- 25      # 与论文一致；最终版可提到100/200
+set.seed(20251007)
+
+# ==== 4) 运行 ====
+res_M0 <- pmse_select_grid(dat, form_M0, family = "gaussian", corset = corset, B = B_boot)
+res_M1 <- pmse_select_grid(dat, form_M1, family = "gaussian", corset = corset, B = B_boot)
+res_M2 <- pmse_select_grid(dat, form_M2, family = "gaussian", corset = corset, B = B_boot)
+
+write.csv(res_M0, "PMSE_grid_FEV1_M0.csv", row.names = FALSE)
+write.csv(res_M1, "PMSE_grid_FEV1_M1.csv", row.names = FALSE)
+write.csv(res_M2, "PMSE_grid_FEV1_M2.csv", row.names = FALSE)
+
+# 快速查看各模型下 BOOT 赢家
+list(
+  M0 = res_M0[which.min(res_M0$BOOT), c("corstr","BOOT","BOOT2","BCV")],
+  M1 = res_M1[which.min(res_M1$BOOT), c("corstr","BOOT","BOOT2","BCV")],
+  M2 = res_M2[which.min(res_M2$BOOT), c("corstr","BOOT","BOOT2","BCV")]
+)
+
+```
+
+```{r}
+# ============ PMSE 扩展版：保留你现有的 pmse_select_grid 接口 ============
+
+# 从 geeglm 提取稳健Wald结果（全部term）
+tidy_gee <- function(fit) {
+  sm <- summary(fit)
+  tb <- as.data.frame(sm$coefficients)
+  # 列名通常是 Estimate, Robust S.E., Wald, Pr(>|W|)
+  # 做兼容：找SE与p列
+  cn <- colnames(tb)
+  se_col <- cn[grepl("S\\.E\\.|Std\\.err|std\\.error", cn, ignore.case = TRUE)]
+  p_col  <- cn[grepl("Pr|p", cn, ignore.case = TRUE)]
+  if (length(se_col)==0) se_col <- "Std.err"
+  if (length(p_col)==0)  p_col <- tail(cn, 1)
+  tibble::tibble(
+    term = rownames(tb),
+    estimate = tb[[1]],
+    robust_se = tb[[se_col[1]]],
+    z = if ("Wald" %in% cn) tb[["Wald"]] else tb[[1]]/tb[[se_col[1]]],
+    p = tb[[p_col[1]]]
+  )
+}
+
+# 单次拟合 + 计算平方误差 + 返回 tidy coef
+fit_L_and_coef <- function(train_df, test_df, formula, family, corstr) {
+  fam <- if (family == "gaussian") gaussian() else binomial()
+  train_df <- droplevels(train_df); test_df <- droplevels(test_df)
+  fit <- try(geeglm(formula = formula, id = id, data = train_df,
+                    family = fam, corstr = corstr, std.err = "san.se"),
+             silent = TRUE)
+  if (inherits(fit,"try-error")) return(list(L=NA_real_, coef=NULL, fit_ok=FALSE))
+  mu <- as.numeric(predict(fit, newdata = test_df, type = "response"))
+  y  <- test_df[[all.vars(formula[[2]])[1]]]
+  L <- mean((y - mu)^2)
+  list(L=L, coef=tidy_gee(fit), fit_ok=TRUE)
+}
+
+# 扩展：在计算 BOOT/BOOT2/BCV 的同时，收集：
+# - 每次自助的训练内 coef 表（Estimate、SE、p）→ 变量显著性稳定性
+# - 每次 OOB 的PMSE → 预测稳定性（均值/SD）
+pmse_bootstrap_diagnostics <- function(data, formula,
+                                       family = c("gaussian","binomial"),
+                                       corstr = c("independence","exchangeable","ar1"),
+                                       B = 25, seed = 20251007) {
+  family <- match.arg(family); corstr <- match.arg(corstr)
+  dat <- data %>% arrange(id, time)
+  ids <- unique(dat$id); N <- length(ids)
+
+  # 平衡自助计数矩阵（你前面已采用的版本）
+  balanced_cluster_counts <- function(N, B = 25, seed = 20251007) {
+    set.seed(seed)
+    pool <- rep(seq_len(N), times = B)
+    pool <- sample(pool, length(pool))
+    M <- matrix(pool, nrow = N, ncol = B)
+    counts_list <- lapply(seq_len(B), function(j) tabulate(M[, j], nbins = N))
+    do.call(rbind, counts_list)  # B x N
+  }
+  C <- balanced_cluster_counts(N, B, seed)
+
+  # 表观误差 L(V|V,R)（BOOT2用）
+  fam <- if (family == "gaussian") gaussian() else binomial()
+  fit_app <- try(geeglm(formula, id = id, data = dat,
+                        family = fam, corstr = corstr, std.err = "san.se"),
+                 silent = TRUE)
+  app_err <- if (inherits(fit_app,"try-error")) NA_real_ else {
+    mu_app <- as.numeric(predict(fit_app, newdata = dat, type = "response"))
+    mean((dat[[all.vars(formula[[2]])[1]]] - mu_app)^2)
+  }
+  coef_app <- if (inherits(fit_app,"try-error")) NULL else tidy_gee(fit_app)
+
+  # 容器
+  boot_V_on_Vstar <- numeric(B)   # L(V|V*)
+  optimism        <- numeric(B)   # L(V|V*) - L(V*|V*)
+  bcv_vals        <- numeric(B)   # 每轮 OOB PMSE（按观测平均，不再权重，以便做SD）
+  coef_list       <- vector("list", B)
+  fit_ok_flag     <- logical(B)
+
+  materialize_boot_train <- function(data, id_vec, counts_row) {
+    pieces <- vector("list", length(id_vec)); idx <- 0L
+    for (j in seq_along(id_vec)) {
+      k <- counts_row[j]
+      if (k > 0) {
+        di <- data[data$id == id_vec[j], , drop = FALSE]
+        reps <- dplyr::bind_rows(replicate(k, di, simplify = FALSE))
+        reps$id <- paste0(reps$id, ".", seq_len(k))
+        idx <- idx + 1L; pieces[[idx]] <- reps
+      }
+    }
+    dplyr::bind_rows(pieces[seq_len(idx)])
+  }
+
+  for (b in seq_len(B)) {
+    cnts <- C[b, ]
+    train_df <- materialize_boot_train(dat, ids, cnts)
+
+    # L(V|V*) + coef（训练→全体评估）
+    got1 <- fit_L_and_coef(train_df, dat, formula, family, corstr)
+    boot_V_on_Vstar[b] <- got1$L
+    coef_list[[b]]     <- got1$coef
+    fit_ok_flag[b]     <- got1$fit_ok
+
+    # L(V*|V*)（训练→训练）
+    got2 <- fit_L_and_coef(train_df, train_df, formula, family, corstr)
+    optimism[b] <- boot_V_on_Vstar[b] - got2$L
+
+    # BCV：训练→OOB
+    oob_ids <- ids[cnts == 0]
+    if (length(oob_ids) > 0) {
+      test_oob <- dat %>% dplyr::filter(id %in% oob_ids)
+      got3 <- fit_L_and_coef(train_df, test_oob, formula, family, corstr)
+      bcv_vals[b] <- got3$L
+    } else {
+      bcv_vals[b] <- NA_real_
+    }
+  }
+
+  BOOT  <- mean(boot_V_on_Vstar, na.rm = TRUE)
+  BOOT2 <- if (is.na(app_err)) NA_real_ else app_err + mean(optimism, na.rm = TRUE)
+  BCV   <- mean(bcv_vals, na.rm = TRUE)
+
+  # —— 变量显著性 / 效率（从 bootstrap coef_list 汇总）——
+  # 合并每轮系数，计算：均值、SD、p<0.05比例、方向一致比例、SE均值/中位数
+  coef_df <- dplyr::bind_rows(
+    purrr::imap(coef_list, ~ dplyr::mutate(.x, .boot = .y))
+  )
+
+  # 基准方向：用“表观拟合”的估计符号（若可得）
+  base_sign <- NULL
+  if (!is.null(coef_app)) {
+    base_sign <- coef_app %>% dplyr::mutate(base_sign = sign(estimate)) %>%
+      dplyr::select(term, base_sign)
+  }
+
+  coef_summary <- coef_df %>%
+    group_by(term) %>%
+    summarise(
+      est_mean = mean(estimate, na.rm = TRUE),
+      est_sd   = sd(estimate, na.rm = TRUE),
+      se_mean  = mean(robust_se, na.rm = TRUE),
+      se_median= median(robust_se, na.rm = TRUE),
+      p_lt_0_05 = mean(p < 0.05, na.rm = TRUE),
+      pos_rate  = mean(estimate > 0, na.rm = TRUE),
+      neg_rate  = mean(estimate < 0, na.rm = TRUE),
+      n_ok = sum(is.finite(estimate)),
+      .groups = "drop"
+    ) %>%
+    { if (!is.null(base_sign)) dplyr::left_join(., base_sign, by="term") else . } %>%
+    mutate(dir_agree = if (!is.null(base_sign)) ifelse(base_sign==0, NA_real_,
+                             ifelse(base_sign>0, pos_rate, neg_rate)) else NA_real_)
+
+  # —— 预测稳定性（OOB）——
+  pred_stab <- tibble::tibble(
+    B = B,
+    BCV_mean = mean(bcv_vals, na.rm=TRUE),
+    BCV_sd   = sd(bcv_vals, na.rm=TRUE),
+    BCV_q25  = quantile(bcv_vals, 0.25, na.rm=TRUE),
+    BCV_q50  = quantile(bcv_vals, 0.50, na.rm=TRUE),
+    BCV_q75  = quantile(bcv_vals, 0.75, na.rm=TRUE),
+    n_eff    = sum(is.finite(bcv_vals))
+  )
+
+  list(
+    metrics = data.frame(corstr = corstr, B = B, BOOT = BOOT, BOOT2 = BOOT2, BCV = BCV,
+                         fit_ok_rate = mean(fit_ok_flag)),
+    coef_summary = coef_summary,
+    pred_stability = pred_stab
+  )
+}
+
+# 在“均值模型 × 相关结构”网格上跑上述扩展，并输出3个表：
+# 1) PMSE_metrics.csv（BOOT/BOOT2/BCV/ok率）
+# 2) PMSE_coef_summary.csv（term层面稳定性/效率）
+# 3) PMSE_pred_stability.csv（OOB PMSE 的均值/SD/分位）
+pmse_diagnostics_grid <- function(data, formula, family = c("gaussian","binomial"),
+                                  corset = c("independence","exchangeable","ar1"),
+                                  B = 25, seed = 20251007, tag = "M0") {
+  family <- match.arg(family)
+  all_metrics <- list(); all_coef <- list(); all_pred <- list()
+  for (cs in corset) {
+    out <- pmse_bootstrap_diagnostics(data, formula, family, cs, B = B, seed = seed)
+    all_metrics[[cs]] <- out$metrics %>% mutate(model = tag)
+    all_coef[[cs]]    <- out$coef_summary %>% mutate(corstr = cs, model = tag)
+    all_pred[[cs]]    <- out$pred_stability %>% mutate(corstr = cs, model = tag)
+  }
+  list(
+    metrics = dplyr::bind_rows(all_metrics) %>% dplyr::select(model, dplyr::everything()),
+    coef_summary = dplyr::bind_rows(all_coef) %>% dplyr::select(model, corstr, dplyr::everything()),
+    pred_stability = dplyr::bind_rows(all_pred) %>% dplyr::select(model, corstr, dplyr::everything())
+  )
+}
+
+```
+
+```{r}
+# 你之前定义好的（示例）
+form_M0 <- fev1 ~ time_std + I(time_std^2) + trt + smoke + fev1_base + age + female + height
+form_M1 <- update(form_M0, . ~ . + months_since_quit)
+form_M2 <- update(form_M0, . ~ . + log1p(months_since_quit))
+
+corset <- c("independence","exchangeable","ar1")
+B_boot <- 25
+
+diag_M0 <- pmse_diagnostics_grid(dat, form_M0, "gaussian", corset, B=B_boot, tag="M0")
+diag_M1 <- pmse_diagnostics_grid(dat, form_M1, "gaussian", corset, B=B_boot, tag="M1")
+diag_M2 <- pmse_diagnostics_grid(dat, form_M2, "gaussian", corset, B=B_boot, tag="M2")
+
+# 合并并写出
+PMSE_metrics        <- dplyr::bind_rows(diag_M0$metrics, diag_M1$metrics, diag_M2$metrics)
+PMSE_coef_summary   <- dplyr::bind_rows(diag_M0$coef_summary, diag_M1$coef_summary, diag_M2$coef_summary)
+PMSE_pred_stability <- dplyr::bind_rows(diag_M0$pred_stability, diag_M1$pred_stability, diag_M2$pred_stability)
+
+write.csv(PMSE_metrics,        "PMSE_metrics.csv", row.names = FALSE)
+write.csv(PMSE_coef_summary,   "PMSE_coef_summary.csv", row.names = FALSE)
+write.csv(PMSE_pred_stability, "PMSE_pred_stability.csv", row.names = FALSE)
+
+```
+

@@ -1,0 +1,1264 @@
+{
+  "seed": 20261026,
+  "folds": 5,
+  "subjects": 300,
+  "subjects_with_pairs": 252,
+  "held_out_subjects_per_fold": [
+    60,
+    60,
+    60,
+    60,
+    60
+  ],
+  "held_out_subjects_with_pairs_per_fold": [
+    52,
+    52,
+    51,
+    49,
+    48
+  ],
+  "models": {
+    "IND": {
+      "subject_mse": 0.016031307317859567,
+      "pair_product_loss": 1.9958702431537445,
+      "differences": {
+        "EX": {
+          "subject_mse": {
+            "mean": -1.9279766238228303e-05,
+            "by_fold": [
+              0.000795970312299163,
+              -0.0006370982395969046,
+              -0.0001033387526364103,
+              0.0003138764688120744,
+              -0.00046580862006906403
+            ]
+          },
+          "pair_product_loss": {
+            "mean": 0.5090579869903873,
+            "by_fold": [
+              0.662969765718128,
+              0.4661477538683988,
+              0.3190532724342215,
+              0.5406242186530757,
+              0.5584624603110875
+            ]
+          }
+        },
+        "CTAR1": {
+          "subject_mse": {
+            "mean": 6.970736761565023e-05,
+            "by_fold": [
+              0.0007443805182463396,
+              -0.0003392575774489573,
+              8.030439479491713e-05,
+              0.00021289905598441937,
+              -0.00034978955349846807
+            ]
+          },
+          "pair_product_loss": {
+            "mean": 0.5097624444936791,
+            "by_fold": [
+              0.6800281424733824,
+              0.45076935171165294,
+              0.3143708393194775,
+              0.5269983135834203,
+              0.5792257529980064
+            ]
+          }
+        },
+        "RI_CT": {
+          "subject_mse": {
+            "mean": 2.7904250986613595e-05,
+            "by_fold": [
+              0.0007960864651481151,
+              -0.00044849669163103456,
+              -2.505317314093829e-05,
+              0.00023123199678623708,
+              -0.00041424734222931126
+            ]
+          },
+          "pair_product_loss": {
+            "mean": 0.5137134739220509,
+            "by_fold": [
+              0.6796265799480277,
+              0.4556214113417813,
+              0.3250256756415223,
+              0.5413166432616391,
+              0.5692098938280996
+            ]
+          }
+        }
+      },
+      "held_out_mean_product_minus_kernel_by_year_gap": [
+        {
+          "lower": 0.0,
+          "upper": 1.5,
+          "pairs_or_observations": 1566,
+          "subjects": 247,
+          "mean": 0.8111632245900141,
+          "mean_x": 0.9985655106443265
+        },
+        {
+          "lower": 1.5,
+          "upper": 2.5,
+          "pairs_or_observations": 1319,
+          "subjects": 221,
+          "mean": 0.7671094471704928,
+          "mean_x": 2.00045755584285
+        },
+        {
+          "lower": 2.5,
+          "upper": 4.5,
+          "pairs_or_observations": 2077,
+          "subjects": 210,
+          "mean": 0.712136520563836,
+          "mean_x": 3.4454264005123423
+        },
+        {
+          "lower": 4.5,
+          "upper": 6.5,
+          "pairs_or_observations": 1457,
+          "subjects": 194,
+          "mean": 0.6418237655077308,
+          "mean_x": 5.4941372018116486
+        },
+        {
+          "lower": 6.5,
+          "upper": 9.0,
+          "pairs_or_observations": 1010,
+          "subjects": 189,
+          "mean": 0.6196553281554474,
+          "mean_x": 7.533089061132871
+        },
+        {
+          "lower": 9.0,
+          "upper": 15.0,
+          "pairs_or_observations": 419,
+          "subjects": 138,
+          "mean": 0.4900623032137979,
+          "mean_x": 9.609044758454106
+        }
+      ],
+      "training_parameters": [
+        {
+          "persistent": 0.0,
+          "transient": 0.0,
+          "independent": 1.0,
+          "rate": null,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 1.0
+        },
+        {
+          "persistent": 0.0,
+          "transient": 0.0,
+          "independent": 1.0,
+          "rate": null,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 1.0
+        },
+        {
+          "persistent": 0.0,
+          "transient": 0.0,
+          "independent": 1.0,
+          "rate": null,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 1.0
+        },
+        {
+          "persistent": 0.0,
+          "transient": 0.0,
+          "independent": 1.0,
+          "rate": null,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 1.0
+        },
+        {
+          "persistent": 0.0,
+          "transient": 0.0,
+          "independent": 1.0,
+          "rate": null,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 1.0
+        }
+      ],
+      "full_sample": {
+        "persistent": 0.0,
+        "transient": 0.0,
+        "independent": 1.0,
+        "rate": null,
+        "rate_unit": "per_year",
+        "boundary": [],
+        "min_eigenvalue": 1.0,
+        "height_change_beta_per_10cm": 0.12765760874311546,
+        "height_change_sandwich_se": 0.009489285642879795
+      }
+    },
+    "EX": {
+      "subject_mse": 0.016050587084097796,
+      "pair_product_loss": 1.486812256163357,
+      "differences": {
+        "CTAR1": {
+          "subject_mse": {
+            "mean": 8.898713385387855e-05,
+            "by_fold": [
+              -5.1589794052823206e-05,
+              0.0002978406621479475,
+              0.00018364314743132744,
+              -0.00010097741282765487,
+              0.00011601906657059585
+            ]
+          },
+          "pair_product_loss": {
+            "mean": 0.0007044575032916632,
+            "by_fold": [
+              0.017058376755254432,
+              -0.01537840215674582,
+              -0.004682433114743938,
+              -0.013625905069655494,
+              0.02076329268691898
+            ]
+          }
+        },
+        "RI_CT": {
+          "subject_mse": {
+            "mean": 4.718401722484191e-05,
+            "by_fold": [
+              1.1615284895195374e-07,
+              0.00018860154796587007,
+              7.828557949547194e-05,
+              -8.264447202583718e-05,
+              5.156127783975272e-05
+            ]
+          },
+          "pair_product_loss": {
+            "mean": 0.0046554869316634585,
+            "by_fold": [
+              0.016656814229899612,
+              -0.010526342526617487,
+              0.005972403207300824,
+              0.0006924246085631867,
+              0.010747433517012142
+            ]
+          }
+        }
+      },
+      "held_out_mean_product_minus_kernel_by_year_gap": [
+        {
+          "lower": 0.0,
+          "upper": 1.5,
+          "pairs_or_observations": 1566,
+          "subjects": 247,
+          "mean": 0.1331822278840038,
+          "mean_x": 0.9985655106443265
+        },
+        {
+          "lower": 1.5,
+          "upper": 2.5,
+          "pairs_or_observations": 1319,
+          "subjects": 221,
+          "mean": 0.08929924119481275,
+          "mean_x": 2.00045755584285
+        },
+        {
+          "lower": 2.5,
+          "upper": 4.5,
+          "pairs_or_observations": 2077,
+          "subjects": 210,
+          "mean": 0.03443164853429344,
+          "mean_x": 3.4454264005123423
+        },
+        {
+          "lower": 4.5,
+          "upper": 6.5,
+          "pairs_or_observations": 1457,
+          "subjects": 194,
+          "mean": -0.03583848399036376,
+          "mean_x": 5.4941372018116486
+        },
+        {
+          "lower": 6.5,
+          "upper": 9.0,
+          "pairs_or_observations": 1010,
+          "subjects": 189,
+          "mean": -0.058009805647553495,
+          "mean_x": 7.533089061132871
+        },
+        {
+          "lower": 9.0,
+          "upper": 15.0,
+          "pairs_or_observations": 419,
+          "subjects": 138,
+          "mean": -0.18745724724876722,
+          "mean_x": 9.609044758454106
+        }
+      ],
+      "training_parameters": [
+        {
+          "persistent": 0.6912353389303887,
+          "transient": 0.0,
+          "independent": 0.3087646610696113,
+          "rate": null,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.30876466106960676
+        },
+        {
+          "persistent": 0.6731702861680509,
+          "transient": 0.0,
+          "independent": 0.32682971383194914,
+          "rate": null,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.3268297138319473
+        },
+        {
+          "persistent": 0.6764172426533216,
+          "transient": 0.0,
+          "independent": 0.3235827573466784,
+          "rate": null,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.32358275734667635
+        },
+        {
+          "persistent": 0.6778892232622166,
+          "transient": 0.0,
+          "independent": 0.32211077673778343,
+          "rate": null,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.3221107767377805
+        },
+        {
+          "persistent": 0.6702230081906003,
+          "transient": 0.0,
+          "independent": 0.3297769918093997,
+          "rate": null,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.32977699180939746
+        }
+      ],
+      "full_sample": {
+        "persistent": 0.6788436620212556,
+        "transient": 0.0,
+        "independent": 0.32115633797874443,
+        "rate": null,
+        "rate_unit": "per_year",
+        "boundary": [],
+        "min_eigenvalue": 0.3211563379787428,
+        "height_change_beta_per_10cm": 0.14722861533051837,
+        "height_change_sandwich_se": 0.005068450230606724
+      }
+    },
+    "AR1": {
+      "subject_mse": 0.016008033957812196,
+      "pair_product_loss": 1.4915600335451724,
+      "differences": {
+        "EX": {
+          "subject_mse": {
+            "mean": -4.255312628559985e-05,
+            "by_fold": [
+              0.00016613316163472506,
+              -0.00025603970344858807,
+              -0.00016083984971769835,
+              9.553556094532849e-05,
+              -5.7554800841766394e-05
+            ]
+          },
+          "pair_product_loss": {
+            "mean": 0.004747777381815528,
+            "by_fold": [
+              -0.012498174028048037,
+              0.00514869078720752,
+              0.013795637511189927,
+              0.02444206918578552,
+              -0.006721372384019927
+            ]
+          }
+        },
+        "CTAR1": {
+          "subject_mse": {
+            "mean": 4.64340075682787e-05,
+            "by_fold": [
+              0.0001145433675819018,
+              4.1800958699359455e-05,
+              2.2803297713629067e-05,
+              -5.441851882326419e-06,
+              5.846426572882957e-05
+            ]
+          },
+          "pair_product_loss": {
+            "mean": 0.005452234885107193,
+            "by_fold": [
+              0.004560202727206401,
+              -0.010229711369538302,
+              0.009113204396445994,
+              0.010816164116130029,
+              0.014041920302899052
+            ]
+          }
+        },
+        "RI_CT": {
+          "subject_mse": {
+            "mean": 4.630890939242057e-06,
+            "by_fold": [
+              0.00016624931448367701,
+              -6.743815548271793e-05,
+              -8.255427022222639e-05,
+              1.2891088919491293e-05,
+              -5.993523002013633e-06
+            ]
+          },
+          "pair_product_loss": {
+            "mean": 0.009403264313478989,
+            "by_fold": [
+              0.004158640201851579,
+              -0.0053776517394099705,
+              0.019768040718490757,
+              0.025134493794348706,
+              0.0040260611329922145
+            ]
+          }
+        }
+      },
+      "held_out_mean_product_minus_kernel_by_year_gap": [
+        {
+          "lower": 0.0,
+          "upper": 1.5,
+          "pairs_or_observations": 1566,
+          "subjects": 247,
+          "mean": -0.07290246471728264,
+          "mean_x": 0.9985655106443265
+        },
+        {
+          "lower": 1.5,
+          "upper": 2.5,
+          "pairs_or_observations": 1319,
+          "subjects": 221,
+          "mean": -0.022203607204246925,
+          "mean_x": 2.00045755584285
+        },
+        {
+          "lower": 2.5,
+          "upper": 4.5,
+          "pairs_or_observations": 2077,
+          "subjects": 210,
+          "mean": 0.028634998098411354,
+          "mean_x": 3.4454264005123423
+        },
+        {
+          "lower": 4.5,
+          "upper": 6.5,
+          "pairs_or_observations": 1457,
+          "subjects": 194,
+          "mean": 0.06821326447254077,
+          "mean_x": 5.4941372018116486
+        },
+        {
+          "lower": 6.5,
+          "upper": 9.0,
+          "pairs_or_observations": 1010,
+          "subjects": 189,
+          "mean": 0.13575307056166813,
+          "mean_x": 7.533089061132871
+        },
+        {
+          "lower": 9.0,
+          "upper": 15.0,
+          "pairs_or_observations": 419,
+          "subjects": 138,
+          "mean": 0.10558687430459687,
+          "mean_x": 9.609044758454106
+        }
+      ],
+      "training_parameters": [
+        {
+          "persistent": 0.0,
+          "transient": 1.0,
+          "independent": 0.0,
+          "rate": 0.11457526737971546,
+          "rate_unit": "per_visit",
+          "boundary": [],
+          "min_eigenvalue": 0.05820406693304803
+        },
+        {
+          "persistent": 0.0,
+          "transient": 1.0,
+          "independent": 0.0,
+          "rate": 0.12271116081569508,
+          "rate_unit": "per_visit",
+          "boundary": [],
+          "min_eigenvalue": 0.06232584733733757
+        },
+        {
+          "persistent": 0.0,
+          "transient": 1.0,
+          "independent": 0.0,
+          "rate": 0.12338295491953787,
+          "rate_unit": "per_visit",
+          "boundary": [],
+          "min_eigenvalue": 0.0626660907624929
+        },
+        {
+          "persistent": 0.0,
+          "transient": 1.0,
+          "independent": 0.0,
+          "rate": 0.13045523970598333,
+          "rate_unit": "per_visit",
+          "boundary": [],
+          "min_eigenvalue": 0.0662470372662565
+        },
+        {
+          "persistent": 0.0,
+          "transient": 1.0,
+          "independent": 0.0,
+          "rate": 0.12600578844478535,
+          "rate_unit": "per_visit",
+          "boundary": [],
+          "min_eigenvalue": 0.0639943281810175
+        }
+      ],
+      "full_sample": {
+        "persistent": 0.0,
+        "transient": 1.0,
+        "independent": 0.0,
+        "rate": 0.12253770760959054,
+        "rate_unit": "per_visit",
+        "boundary": [],
+        "min_eigenvalue": 0.062237996028623885,
+        "height_change_beta_per_10cm": 0.13723948262940766,
+        "height_change_sandwich_se": 0.006694057472626604
+      }
+    },
+    "CTAR1": {
+      "subject_mse": 0.01596159995024391,
+      "pair_product_loss": 1.4861077986600653,
+      "differences": {
+        "EX": {
+          "subject_mse": {
+            "mean": -8.898713385387855e-05,
+            "by_fold": [
+              5.1589794052823206e-05,
+              -0.0002978406621479475,
+              -0.00018364314743132744,
+              0.00010097741282765487,
+              -0.00011601906657059585
+            ]
+          },
+          "pair_product_loss": {
+            "mean": -0.0007044575032916632,
+            "by_fold": [
+              -0.017058376755254432,
+              0.01537840215674582,
+              0.004682433114743938,
+              0.013625905069655494,
+              -0.02076329268691898
+            ]
+          }
+        },
+        "RI_CT": {
+          "subject_mse": {
+            "mean": -4.180311662903663e-05,
+            "by_fold": [
+              5.170594690177517e-05,
+              -0.0001092391141820774,
+              -0.00010535756793585546,
+              1.8332940801817706e-05,
+              -6.445778873084323e-05
+            ]
+          },
+          "pair_product_loss": {
+            "mean": 0.0039510294283717955,
+            "by_fold": [
+              -0.0004015625253548265,
+              0.00485205963012833,
+              0.010654836322044756,
+              0.014318329678218682,
+              -0.010015859169906835
+            ]
+          }
+        }
+      },
+      "held_out_mean_product_minus_kernel_by_year_gap": [
+        {
+          "lower": 0.0,
+          "upper": 1.5,
+          "pairs_or_observations": 1566,
+          "subjects": 247,
+          "mean": -0.09080821272003911,
+          "mean_x": 0.9985655106443265
+        },
+        {
+          "lower": 1.5,
+          "upper": 2.5,
+          "pairs_or_observations": 1319,
+          "subjects": 221,
+          "mean": -0.04602283831927592,
+          "mean_x": 2.00045755584285
+        },
+        {
+          "lower": 2.5,
+          "upper": 4.5,
+          "pairs_or_observations": 2077,
+          "subjects": 210,
+          "mean": 0.011181518063840303,
+          "mean_x": 3.4454264005123423
+        },
+        {
+          "lower": 4.5,
+          "upper": 6.5,
+          "pairs_or_observations": 1457,
+          "subjects": 194,
+          "mean": 0.07480269212380393,
+          "mean_x": 5.4941372018116486
+        },
+        {
+          "lower": 6.5,
+          "upper": 9.0,
+          "pairs_or_observations": 1010,
+          "subjects": 189,
+          "mean": 0.1605866630997984,
+          "mean_x": 7.533089061132871
+        },
+        {
+          "lower": 9.0,
+          "upper": 15.0,
+          "pairs_or_observations": 419,
+          "subjects": 138,
+          "mean": 0.11900959123054489,
+          "mean_x": 9.609044758454106
+        }
+      ],
+      "training_parameters": [
+        {
+          "persistent": 0.0,
+          "transient": 1.0,
+          "independent": 0.0,
+          "rate": 0.09566972641878221,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.047440067320397926
+        },
+        {
+          "persistent": 0.0,
+          "transient": 1.0,
+          "independent": 0.0,
+          "rate": 0.10694968482921566,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.053022778702482926
+        },
+        {
+          "persistent": 0.0,
+          "transient": 1.0,
+          "independent": 0.0,
+          "rate": 0.10262490791366331,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.050882744149956464
+        },
+        {
+          "persistent": 0.0,
+          "transient": 1.0,
+          "independent": 0.0,
+          "rate": 0.10744014511447511,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.05371364177684031
+        },
+        {
+          "persistent": 0.0,
+          "transient": 1.0,
+          "independent": 0.0,
+          "rate": 0.10472744488544866,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.051923208516492236
+        }
+      ],
+      "full_sample": {
+        "persistent": 0.0,
+        "transient": 1.0,
+        "independent": 0.0,
+        "rate": 0.10277568488493143,
+        "rate_unit": "per_year",
+        "boundary": [],
+        "min_eigenvalue": 0.05095736179772618,
+        "height_change_beta_per_10cm": 0.13324900016198804,
+        "height_change_sandwich_se": 0.00614998697317937
+      }
+    },
+    "RI_CT": {
+      "subject_mse": 0.01600340306687295,
+      "pair_product_loss": 1.4821567692316937,
+      "differences": {
+        "EX": {
+          "subject_mse": {
+            "mean": -4.718401722484191e-05,
+            "by_fold": [
+              -1.1615284895195374e-07,
+              -0.00018860154796587007,
+              -7.828557949547194e-05,
+              8.264447202583718e-05,
+              -5.156127783975272e-05
+            ]
+          },
+          "pair_product_loss": {
+            "mean": -0.0046554869316634585,
+            "by_fold": [
+              -0.016656814229899612,
+              0.010526342526617487,
+              -0.005972403207300824,
+              -0.0006924246085631867,
+              -0.010747433517012142
+            ]
+          }
+        },
+        "CTAR1": {
+          "subject_mse": {
+            "mean": 4.180311662903663e-05,
+            "by_fold": [
+              -5.170594690177517e-05,
+              0.0001092391141820774,
+              0.00010535756793585546,
+              -1.8332940801817706e-05,
+              6.445778873084323e-05
+            ]
+          },
+          "pair_product_loss": {
+            "mean": -0.0039510294283717955,
+            "by_fold": [
+              0.0004015625253548265,
+              -0.00485205963012833,
+              -0.010654836322044756,
+              -0.014318329678218682,
+              0.010015859169906835
+            ]
+          }
+        }
+      },
+      "held_out_mean_product_minus_kernel_by_year_gap": [
+        {
+          "lower": 0.0,
+          "upper": 1.5,
+          "pairs_or_observations": 1566,
+          "subjects": 247,
+          "mean": 0.0065836229037906065,
+          "mean_x": 0.9985655106443265
+        },
+        {
+          "lower": 1.5,
+          "upper": 2.5,
+          "pairs_or_observations": 1319,
+          "subjects": 221,
+          "mean": 0.06638440593175282,
+          "mean_x": 2.00045755584285
+        },
+        {
+          "lower": 2.5,
+          "upper": 4.5,
+          "pairs_or_observations": 2077,
+          "subjects": 210,
+          "mean": 0.08017590915850832,
+          "mean_x": 3.4454264005123423
+        },
+        {
+          "lower": 4.5,
+          "upper": 6.5,
+          "pairs_or_observations": 1457,
+          "subjects": 194,
+          "mean": 0.04744691209145326,
+          "mean_x": 5.4941372018116486
+        },
+        {
+          "lower": 6.5,
+          "upper": 9.0,
+          "pairs_or_observations": 1010,
+          "subjects": 189,
+          "mean": 0.03751711013790003,
+          "mean_x": 7.533089061132871
+        },
+        {
+          "lower": 9.0,
+          "upper": 15.0,
+          "pairs_or_observations": 419,
+          "subjects": 138,
+          "mean": -0.09096701175948357,
+          "mean_x": 9.609044758454106
+        }
+      ],
+      "training_parameters": [
+        {
+          "persistent": 0.5903254374162265,
+          "transient": 0.40967456258377355,
+          "independent": 0.0,
+          "rate": 0.5655729236084752,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.11191541174099752
+        },
+        {
+          "persistent": 0.5573983315026718,
+          "transient": 0.4426016684973282,
+          "independent": 0.0,
+          "rate": 0.5622810250567526,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.12024355034707875
+        },
+        {
+          "persistent": 0.5939636627363998,
+          "transient": 0.4060363372636002,
+          "independent": 0.0,
+          "rate": 0.7181374172048277,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.13861460300978082
+        },
+        {
+          "persistent": 0.5428153319620669,
+          "transient": 0.4571846680379331,
+          "independent": 0.0,
+          "rate": 0.491553713745026,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.11012019151285107
+        },
+        {
+          "persistent": 0.6035183771072197,
+          "transient": 0.3964816228927803,
+          "independent": 0.0,
+          "rate": 0.8530281931134961,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.15809563941391908
+        }
+      ],
+      "full_sample": {
+        "persistent": 0.5814406973413796,
+        "transient": 0.4185593026586204,
+        "independent": 0.0,
+        "rate": 0.624414890934586,
+        "rate_unit": "per_year",
+        "boundary": [],
+        "min_eigenvalue": 0.1255150969016825,
+        "height_change_beta_per_10cm": 0.141219487544957,
+        "height_change_sandwich_se": 0.004993709956856767
+      }
+    },
+    "RI_CT_nugget": {
+      "subject_mse": 0.015993768291766255,
+      "pair_product_loss": 1.4822995176453668,
+      "differences": {
+        "EX": {
+          "subject_mse": {
+            "mean": -5.681879233154079e-05,
+            "by_fold": [
+              -3.1196893177889625e-05,
+              -0.00015775241900370875,
+              -4.770500839745516e-05,
+              -6.825076869916897e-07,
+              -4.675713339165869e-05
+            ]
+          },
+          "pair_product_loss": {
+            "mean": -0.004512738517990348,
+            "by_fold": [
+              -0.011077623465607348,
+              0.0069701649830093936,
+              -0.008750357059278643,
+              0.003469195505672383,
+              -0.013486346566525219
+            ]
+          }
+        },
+        "CTAR1": {
+          "subject_mse": {
+            "mean": 3.2168341522337735e-05,
+            "by_fold": [
+              -8.278668723071285e-05,
+              0.0001400882431442387,
+              0.0001359381390338723,
+              -0.00010165992051464657,
+              6.926193317893727e-05
+            ]
+          },
+          "pair_product_loss": {
+            "mean": -0.003808281014698687,
+            "by_fold": [
+              0.005980753289647085,
+              -0.008408237173736425,
+              -0.013432790174022578,
+              -0.010156709563983112,
+              0.007276946120393761
+            ]
+          }
+        },
+        "RI_CT": {
+          "subject_mse": {
+            "mean": -9.634775106698888e-06,
+            "by_fold": [
+              -3.108074032893766e-05,
+              3.084912896216128e-05,
+              3.058057109801679e-05,
+              -8.332697971282888e-05,
+              4.804144448094023e-06
+            ]
+          },
+          "pair_product_loss": {
+            "mean": 0.00014274841367310857,
+            "by_fold": [
+              0.005579190764292263,
+              -0.0035561775436080923,
+              -0.002777953851977817,
+              0.004161620114235569,
+              -0.0027389130495130767
+            ]
+          }
+        },
+        "CT_nugget": {
+          "subject_mse": {
+            "mean": -1.987598952755076e-05,
+            "by_fold": [
+              -4.1289548944151473e-13,
+              -8.537479893727768e-05,
+              -1.4564734503269817e-05,
+              1.3122084779764405e-12,
+              5.595849034807169e-07
+            ]
+          },
+          "pair_product_loss": {
+            "mean": 0.00189593584107592,
+            "by_fold": [
+              -2.484076096529965e-10,
+              0.008161107537800385,
+              0.0010588304372097371,
+              7.281888929712857e-10,
+              -1.2544480755100247e-05
+            ]
+          }
+        }
+      },
+      "held_out_mean_product_minus_kernel_by_year_gap": [
+        {
+          "lower": 0.0,
+          "upper": 1.5,
+          "pairs_or_observations": 1566,
+          "subjects": 247,
+          "mean": 0.03943952102169907,
+          "mean_x": 0.9985655106443265
+        },
+        {
+          "lower": 1.5,
+          "upper": 2.5,
+          "pairs_or_observations": 1319,
+          "subjects": 221,
+          "mean": 0.04515251895283567,
+          "mean_x": 2.00045755584285
+        },
+        {
+          "lower": 2.5,
+          "upper": 4.5,
+          "pairs_or_observations": 2077,
+          "subjects": 210,
+          "mean": 0.046780067299781625,
+          "mean_x": 3.4454264005123423
+        },
+        {
+          "lower": 4.5,
+          "upper": 6.5,
+          "pairs_or_observations": 1457,
+          "subjects": 194,
+          "mean": 0.03868526251317472,
+          "mean_x": 5.4941372018116486
+        },
+        {
+          "lower": 6.5,
+          "upper": 9.0,
+          "pairs_or_observations": 1010,
+          "subjects": 189,
+          "mean": 0.0656754942910954,
+          "mean_x": 7.533089061132871
+        },
+        {
+          "lower": 9.0,
+          "upper": 15.0,
+          "pairs_or_observations": 419,
+          "subjects": 138,
+          "mean": -0.024864407886361996,
+          "mean_x": 9.609044758454106
+        }
+      ],
+      "training_parameters": [
+        {
+          "persistent": 0.0,
+          "transient": 0.8179769749407363,
+          "independent": 0.1820230250592637,
+          "rate": 0.04884928777949962,
+          "rate_unit": "per_year",
+          "boundary": [
+            "zero_persistent"
+          ],
+          "min_eigenvalue": 0.20184896767297936
+        },
+        {
+          "persistent": 0.5345950359565056,
+          "transient": 0.38736998386869853,
+          "independent": 0.07803498017479588,
+          "rate": 0.39505399637262495,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.15296929821505262
+        },
+        {
+          "persistent": 0.4913861671739634,
+          "transient": 0.32851345864160336,
+          "independent": 0.1801003741844332,
+          "rate": 0.19315053358142048,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.21148751549424039
+        },
+        {
+          "persistent": 0.0,
+          "transient": 0.8240208979102691,
+          "independent": 0.1759791020897309,
+          "rate": 0.05952822986853186,
+          "rate_unit": "per_year",
+          "boundary": [
+            "zero_persistent"
+          ],
+          "min_eigenvalue": 0.20052027640981496
+        },
+        {
+          "persistent": 0.08736619239563559,
+          "transient": 0.6905409110912052,
+          "independent": 0.22209289651315922,
+          "rate": 0.05058855496410076,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.2394257203828047
+        }
+      ],
+      "full_sample": {
+        "persistent": 0.3722320183078063,
+        "transient": 0.44745923323110387,
+        "independent": 0.18030874846108985,
+        "rate": 0.11916335772749641,
+        "rate_unit": "per_year",
+        "boundary": [],
+        "min_eigenvalue": 0.2067373108334313,
+        "height_change_beta_per_10cm": 0.14398852036636606,
+        "height_change_sandwich_se": 0.0048699806439857765
+      }
+    },
+    "CT_nugget": {
+      "subject_mse": 0.016013644281293805,
+      "pair_product_loss": 1.4804035818042909,
+      "differences": {
+        "EX": {
+          "subject_mse": {
+            "mean": -3.694280280399004e-05,
+            "by_fold": [
+              -3.1196892764994124e-05,
+              -7.237762006643113e-05,
+              -3.314027389418534e-05,
+              -6.825089992001696e-07,
+              -4.731671829513942e-05
+            ]
+          },
+          "pair_product_loss": {
+            "mean": -0.006408674359066269,
+            "by_fold": [
+              -0.011077623217199737,
+              -0.0011909425547909902,
+              -0.009809187496488379,
+              0.00346919477748349,
+              -0.013473802085770118
+            ]
+          }
+        },
+        "CTAR1": {
+          "subject_mse": {
+            "mean": 5.204433104988851e-05,
+            "by_fold": [
+              -8.278668681781734e-05,
+              0.00022546304208151632,
+              0.00015050287353714207,
+              -0.00010165992182685507,
+              6.870234827545654e-05
+            ]
+          },
+          "pair_product_loss": {
+            "mean": -0.005704216855774607,
+            "by_fold": [
+              0.005980753538054698,
+              -0.01656934471153681,
+              -0.014491620611232315,
+              -0.010156710292172008,
+              0.00728949060114886
+            ]
+          }
+        },
+        "RI_CT": {
+          "subject_mse": {
+            "mean": 1.0241214420851867e-05,
+            "by_fold": [
+              -3.1080739916042174e-05,
+              0.00011622392789943894,
+              4.514530560128661e-05,
+              -8.332698102503735e-05,
+              4.244559544613307e-06
+            ]
+          },
+          "pair_product_loss": {
+            "mean": -0.0017531874274028109,
+            "by_fold": [
+              0.005579191012699871,
+              -0.011717285081408478,
+              -0.0038367842891875547,
+              0.0041616193860466765,
+              -0.0027263685687579763
+            ]
+          }
+        }
+      },
+      "held_out_mean_product_minus_kernel_by_year_gap": [
+        {
+          "lower": 0.0,
+          "upper": 1.5,
+          "pairs_or_observations": 1566,
+          "subjects": 247,
+          "mean": 0.04724793196933379,
+          "mean_x": 0.9985655106443265
+        },
+        {
+          "lower": 1.5,
+          "upper": 2.5,
+          "pairs_or_observations": 1319,
+          "subjects": 221,
+          "mean": 0.04108753951805646,
+          "mean_x": 2.00045755584285
+        },
+        {
+          "lower": 2.5,
+          "upper": 4.5,
+          "pairs_or_observations": 2077,
+          "subjects": 210,
+          "mean": 0.0370214166596515,
+          "mean_x": 3.4454264005123423
+        },
+        {
+          "lower": 4.5,
+          "upper": 6.5,
+          "pairs_or_observations": 1457,
+          "subjects": 194,
+          "mean": 0.03278897757607594,
+          "mean_x": 5.4941372018116486
+        },
+        {
+          "lower": 6.5,
+          "upper": 9.0,
+          "pairs_or_observations": 1010,
+          "subjects": 189,
+          "mean": 0.07063337417305215,
+          "mean_x": 7.533089061132871
+        },
+        {
+          "lower": 9.0,
+          "upper": 15.0,
+          "pairs_or_observations": 419,
+          "subjects": 138,
+          "mean": -0.006669411637071371,
+          "mean_x": 9.609044758454106
+        }
+      ],
+      "training_parameters": [
+        {
+          "persistent": 0.0,
+          "transient": 0.8179769630688832,
+          "independent": 0.18202303693111677,
+          "rate": 0.04884928297669866,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.2018489773086781
+        },
+        {
+          "persistent": 0.0,
+          "transient": 0.8116679569933914,
+          "independent": 0.18833204300660855,
+          "rate": 0.055439029029172,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.21065754543612908
+        },
+        {
+          "persistent": 0.0,
+          "transient": 0.785999067720917,
+          "independent": 0.214000932279083,
+          "rate": 0.044484982324252714,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.2313504055580688
+        },
+        {
+          "persistent": 0.0,
+          "transient": 0.8240208900537379,
+          "independent": 0.1759791099462621,
+          "rate": 0.05952822645021177,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.2005202826240423
+        },
+        {
+          "persistent": 0.0,
+          "transient": 0.7765524176146977,
+          "independent": 0.22344758238530227,
+          "rate": 0.04366686481492438,
+          "rate_unit": "per_year",
+          "boundary": [],
+          "min_eigenvalue": 0.24027341365015795
+        }
+      ],
+      "full_sample": {
+        "persistent": 0.0,
+        "transient": 0.803117750487932,
+        "independent": 0.196882249512068,
+        "rate": 0.049869295232973294,
+        "rate_unit": "per_year",
+        "boundary": [],
+        "min_eigenvalue": 0.2167543131511092,
+        "height_change_beta_per_10cm": 0.14476706088864033,
+        "height_change_sandwich_se": 0.00488297223021793
+      }
+    }
+  },
+  "source_sha256": "a2a54fb856cf0e48dd99906f86e7bda80385d4818a5e2579553bf3aaf2838bd7",
+  "observations": 1994,
+  "columns": [
+    "intercept",
+    "baseline_age_centered",
+    "elapsed_age",
+    "elapsed_age_squared",
+    "baseline_height_centered_per_0.1m",
+    "height_change_per_0.1m"
+  ],
+  "method": [
+    "Single subject-level K-fold split. All candidates evaluated on the same folds.",
+    "Training-only IND Pearson products, one total weight per contributing subject.",
+    "Off-diagonal a+b*exp(-rate*gap), independent fraction 1-a-b. Nonnegative weights, a<=0.98.",
+    "CT_nugget fixes a=0 post hoc after inspecting the initial six-model split sensitivity analysis.",
+    "Rate in [-log(0.98),32] or infinite-rate limit. AR1 uses observed order, all other decay uses years.",
+    "Fixed-correlation Gaussian GLS. Full sample sandwich is uncorrected, with working correlation treated as fixed.",
+    "Subject MSE averages squared errors within subject, then across subjects including singletons.",
+    "Pair loss uses common held-out products with training IND beta and scale, averaged within then across subjects.",
+    "Differences subtract the named reference. Folds share training data. No formal inference or selection.",
+    "Exploratory: candidate design was informed by prior analyses of the same cohort. No independent validation."
+  ]
+}

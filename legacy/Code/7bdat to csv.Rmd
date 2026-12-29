@@ -1,0 +1,21 @@
+---
+title: "Untitled"
+output: html_document
+date: "2025-04-11"
+---
+```{r}
+install.packages(sas7bdat)
+library(sas7bdat)
+
+```
+
+```{r}
+x<-read.sas7bdat("fev1.sas7bdat", debug=TRUE)
+x 
+```
+```{r}
+#write.csv(x,"fev1.csv", row.names = FALSE)
+data <- read.csv("fev1.csv", header = TRUE, fill = TRUE)
+data 
+```
+

@@ -1,0 +1,56 @@
+# Private materials and original study data
+/local/
+/dat/*
+!/dat/README.md
+/research/deliverables/
+*.zip
+*.zip.sha256
+.env
+.env.*
+*.pem
+*.key
+
+# Python, R, notebooks and editor state
+.research-venv/
+.local-venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+pytest-cache-files-*/
+.ipynb_checkpoints/
+.RData
+.Rhistory
+.Rproj.user/
+.Ruserdata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+*.tmp
+
+# The historical folders also hold drafts and source data on the local machine.
+/legacy/**
+!/legacy/**/
+!/legacy/**/*.R
+!/legacy/**/*.Rmd
+!/legacy/**/*.ipynb
+!/legacy/README.md
+!/legacy/papers/*.pdf
+!/legacy/2025-09-25/**/fev1_sim_no_missing*.csv
+!/legacy/2025-10-07/**/*.csv
+!/legacy/2025-11-11/gee_pmse_boot_boot2_bcv_results.csv
+!/legacy/2025-11-11/pics/*.png
+!/legacy/2025-11-11_to_17/output binary png/*.png
+!/legacy/2025-11-11_to_17/output gaussian/*.png
+
+# Versioned snapshots only. New simulation runs and their logs are local.
+/research/outputs/*
+!/research/outputs/smoke_v02/
+!/research/outputs/pilot_v02/
+!/research/outputs/pilot_safeguarded_v01/
+!/research/outputs/pilot_two_stage_v01/
+!/research/outputs/solver_diagnosis_v01/
+!/research/outputs/mechanism_audit_v01/
+!/research/outputs/structure_comparison_v01/
